@@ -16,6 +16,7 @@
       </div>
       <nav class="seg-tabs" role="tablist">
         <button class="seg-btn active" data-tab="explore">Map &amp; List</button>
+        <button class="seg-btn" data-tab="route">Route</button>
         <button class="seg-btn" data-tab="photos">Photos</button>
         <button class="seg-btn" data-tab="inbox">Add Link <span id="inbox-badge" class="badge hidden">0</span></button>
       </nav>
@@ -55,7 +56,16 @@
       <div id="directory-list" class="dir-grid"></div>
     </section>
 
-    <!-- TAB 2: PHOTOS -->
+    <!-- TAB 2: RECOMMENDED ROUTE -->
+    <section id="tab-route" class="tab-panel">
+      <div class="route-intro">
+        <h2>Recommended Route</h2>
+        <p class="muted">Optimized around H1 Lujiazui (Dec 25–29) and H2 Hyatt Centric Zhongshan Park (Dec 29–Jan 1) to minimize taxi time.</p>
+      </div>
+      <div id="route-container" class="route-list"></div>
+    </section>
+
+    <!-- TAB 3: PHOTOS -->
     <section id="tab-photos" class="tab-panel">
       <div id="photos-container"></div>
     </section>

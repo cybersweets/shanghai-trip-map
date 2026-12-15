@@ -230,6 +230,137 @@ function renderDirectory(list) {
     .join("");
 }
 
+const RECOMMENDED_ROUTE = [
+  {
+    day: "Day 1 · Dec 25",
+    title: "Arrival, The Bund & Must-Eat Day",
+    hotel: "H1 · Intercity Lujiazui",
+    stops: [
+      { id: 19, note: "Lujiazui · near H1" },
+      { id: 23, note: "Must-Eat · Crab roe noodles (게살 국수)" },
+      { id: 11, note: "Sichuan Mid showroom" },
+      { id: 24, note: "Nanjing E. Shengjianbao" },
+      { id: 28, note: "Must-Eat · Lamb skewers (양꼬치)" }
+    ]
+  },
+  {
+    day: "Day 2 · Dec 26",
+    title: "Art Museum, The Bund & Sky Bar",
+    hotel: "H1 · Intercity Lujiazui",
+    stops: [
+      { id: 20, note: "Power Station of Art" },
+      { id: 25, note: "The Bund Shanghainese" },
+      { id: 29, note: "Rooftop sunset / drinks" },
+      { id: 30, note: "North Bund night view" }
+    ]
+  },
+  {
+    day: "Day 3 · Dec 27",
+    title: "Xintiandi & Huaihai Rd Shopping",
+    hotel: "H1 · Intercity Lujiazui",
+    stops: [
+      { id: 3, note: "Myrrhe 55 & café" },
+      { id: 6, note: "Floral & homeware" },
+      { id: 26, note: "Peking duck lunch" },
+      { id: 18, note: "Curated mall" },
+      { id: 17, note: "Streetwear flagship" },
+      { id: 16, note: "Leather bags" }
+    ]
+  },
+  {
+    day: "Day 4 · Dec 28",
+    title: "Jing'an Heritage & Michelin",
+    hotel: "H1 · Intercity Lujiazui",
+    stops: [
+      { id: 10, note: "Historic villa" },
+      { id: 7, note: "Prada Rong Zhai" },
+      { id: 22, note: "Michelin 1-star dining" },
+      { id: 2, note: "Jing'an Kerry fragrance" },
+      { id: 13, note: "JC Plaza flagship" },
+      { id: 14, note: "Department store" }
+    ]
+  },
+  {
+    day: "Day 5 · Dec 29",
+    title: "Move to H2 + Julu & Fumin Rd",
+    hotel: "H1 → H2 · Hyatt Centric (8.1 km · 약 9,000원)",
+    stops: [
+      { id: 27, note: "Terrace bistro lunch" },
+      { id: 12, note: "Indie designer select" },
+      { id: 8, note: "Fashion & home" },
+      { id: 34, note: "Design café" }
+    ]
+  },
+  {
+    day: "Day 6 · Dec 30",
+    title: "French Concession Fragrance & Fashion",
+    hotel: "H2 · Hyatt Centric (5–10 min taxi)",
+    stops: [
+      { id: 15, note: "Anfu Rd knitwear" },
+      { id: 5, note: "Hunan Rd woody fragrance" },
+      { id: 9, note: "Wukang Rd flagship" },
+      { id: 4, note: "Souvenir perfume" },
+      { id: 1, note: "Taiyuan Rd niche fragrance" },
+      { id: 21, note: "Vintage furnishings" }
+    ]
+  },
+  {
+    day: "Day 7 · Dec 31",
+    title: "Xinhua Rd Café Walk & NYE",
+    hotel: "H2 · Hyatt Centric (5 min away)",
+    stops: [
+      { id: 33, note: "Park Dimanche coffee" },
+      { id: 32, note: "Espresso bar" },
+      { id: 31, note: "Garden café" }
+    ]
+  },
+  {
+    day: "Day 8 · Jan 1",
+    title: "Check-out & Departure",
+    hotel: "H2 · Hyatt Centric",
+    stops: []
+  }
+];
+
+function renderRoute() {
+  const el = document.getElementById("route-container");
+  el.innerHTML = RECOMMENDED_ROUTE.map((d) => {
+    const stopsHtml = d.stops.length
+      ? d.stops
+          .map((s, idx) => {
+            const p = DATA.places.find((x) => x.id === s.id);
+            if (!p) return "";
+            return `
+            <div class="stop-row ${p.overlap ? "overlap" : ""}">
+              <div class="stop-left">
+                <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
+                <div class="stop-info">
+                  <div class="stop-name">${idx + 1}. ${p.name} <span class="muted-sm">· ${p.area}</span></div>
+                  <div class="stop-meta">${p.zhName} · ${p.zhAddress}</div>
+                  ${s.note ? `<div class="stop-note">${s.note}</div>` : ""}
+                </div>
+              </div>
+              <div class="place-actions">
+                <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+                <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi</button>
+                ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">IG ↗</a>` : ""}
+              </div>
+            </div>`;
+          })
+          .join("")
+      : `<div class="muted-sm">Leisurely morning check-out from Hyatt Centric Zhongshan Park & airport transfer.</div>`;
+
+    return `
+      <div class="day-card">
+        <div class="day-hdr">
+          <div class="day-title">${d.day} — ${d.title}</div>
+          <span class="day-hotel">${d.hotel}</span>
+        </div>
+        <div class="day-stops">${stopsHtml}</div>
+      </div>`;
+  }).join("");
+}
+
 function renderPhotos() {
   const groups = [
     { key: "shop", title: "Fragrance & Boutiques" },
@@ -544,6 +675,7 @@ async function boot() {
   const list = getFilteredPlaces();
   renderMapMarkers(list);
   renderDirectory(list);
+  renderRoute();
   renderPhotos();
   renderInbox();
   fetchRemoteIssues();

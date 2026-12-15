@@ -37,8 +37,9 @@ function haversineKm(lat1, lng1, lat2, lng2) {
 
 function taxiEstimate(km) {
   const driveKm = km * 1.28;
-  const rmb = Math.round(driveKm <= 3 ? 16 : 16 + (driveKm - 3) * 2.7);
-  return { km: km.toFixed(1), rmb };
+  const rmb = driveKm <= 3 ? 16 : 16 + (driveKm - 3) * 2.7;
+  const krw = Math.round((rmb * 195) / 100) * 100;
+  return { km: km.toFixed(1), krwText: `약 ${krw.toLocaleString()}원` };
 }
 
 function showToast(msg = "Copied!") {
@@ -76,7 +77,7 @@ function openTaxiModal(item) {
     const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, item.lat, item.lng));
     const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, item.lat, item.lng));
     document.getElementById("tm-dist").textContent =
-      `From H1 Intercity: ${d1.km} km (~${d1.rmb} RMB) · From H2 Hyatt Centric: ${d2.km} km (~${d2.rmb} RMB)`;
+      `From H1 Intercity: ${d1.km} km (택시 ${d1.krwText}) · From H2 Hyatt Centric: ${d2.km} km (택시 ${d2.krwText})`;
   } else {
     document.getElementById("tm-dist").textContent = item.area || "";
   }
@@ -187,7 +188,7 @@ function renderMapMarkers(list) {
     const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
     L.marker([p.lat, p.lng], { icon, zIndexOffset: p.overlap ? 300 : 100 })
       .bindPopup(
-        `<b>${p.id}. ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (~${d1.rmb} RMB) · H2: ${d2.km} km (~${d2.rmb} RMB)</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Instagram</a>` : ""}</div>`
+        `<b>${p.id}. ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (${d1.krwText}) · H2: ${d2.km} km (${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Instagram</a>` : ""}</div>`
       )
       .addTo(markersLayer);
   });
@@ -215,7 +216,7 @@ function renderDirectory(list) {
               <span class="place-title">${p.name}</span>
             </div>
             <div class="place-sub">${p.sub} · ${p.area}</div>
-            <div class="place-dist">H1: ${d1.km} km (~${d1.rmb} RMB) · H2: ${d2.km} km (~${d2.rmb} RMB)</div>
+            <div class="place-dist">H1 ${d1.km} km (${d1.krwText}) · H2 ${d2.km} km (${d2.krwText})</div>
           </div>
           <div class="place-zh">${p.zhName}<br>${p.zhAddress}</div>
           <div class="place-actions">

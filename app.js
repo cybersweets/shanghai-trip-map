@@ -322,33 +322,54 @@ const RECOMMENDED_ROUTE = [
   }
 ];
 
+function legEstimate(a, b) {
+  const km = haversineKm(a.lat, a.lng, b.lat, b.lng);
+  const driveKm = km * 1.28;
+  const est = taxiEstimate(km);
+  const driveMin = Math.max(4, Math.round(driveKm / 0.35 + 3));
+  if (driveKm <= 1.1) {
+    const walkMin = Math.max(2, Math.round(driveKm * 14));
+    return `도보 약 ${walkMin}분 (또는 택시 약 ${driveMin}분 · ${est.krwText})`;
+  }
+  return `택시 약 ${driveMin}분 · ${est.krwText} (${km.toFixed(1)} km)`;
+}
+
 function renderRoute() {
   const el = document.getElementById("route-container");
-  el.innerHTML = RECOMMENDED_ROUTE.map((d) => {
-    const stopsHtml = d.stops.length
-      ? d.stops
-          .map((s, idx) => {
-            const p = DATA.places.find((x) => x.id === s.id);
-            if (!p) return "";
-            return `
-            <div class="stop-row ${p.overlap ? "overlap" : ""}">
-              <div class="stop-left">
-                <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
-                <div class="stop-info">
-                  <div class="stop-name">${idx + 1}. ${p.name} <span class="muted-sm">· ${p.area}</span></div>
-                  <div class="stop-meta">${p.zhName} · ${p.zhAddress}</div>
-                  ${s.note ? `<div class="stop-note">${s.note}</div>` : ""}
-                </div>
+  el.innerHTML = RECOMMENDED_ROUTE.map((d, dIdx) => {
+    const baseHotel = dIdx < 4 ? DATA.hotels[0] : DATA.hotels[1];
+    let stopsHtml = "";
+    if (d.stops.length) {
+      const parts = [];
+      d.stops.forEach((s, idx) => {
+        const p = DATA.places.find((x) => x.id === s.id);
+        if (!p) return;
+        const prev = idx === 0 ? baseHotel : DATA.places.find((x) => x.id === d.stops[idx - 1].id);
+        if (prev) {
+          const fromLabel = idx === 0 ? `${baseHotel.id} 출발` : "다음 장소";
+          parts.push(`<div class="leg-conn">${fromLabel} · ${legEstimate(prev, p)}</div>`);
+        }
+        parts.push(`
+          <div class="stop-row ${p.overlap ? "overlap" : ""}">
+            <div class="stop-left">
+              <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
+              <div class="stop-info">
+                <div class="stop-name">${idx + 1}. ${p.name} <span class="muted-sm">· ${p.area}</span></div>
+                <div class="stop-meta">${p.zhName} · ${p.zhAddress}</div>
+                ${s.note ? `<div class="stop-note">${s.note}</div>` : ""}
               </div>
-              <div class="place-actions">
-                <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
-                <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi</button>
-                ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">IG ↗</a>` : ""}
-              </div>
-            </div>`;
-          })
-          .join("")
-      : `<div class="muted-sm">Leisurely morning check-out from Hyatt Centric Zhongshan Park & airport transfer.</div>`;
+            </div>
+            <div class="place-actions">
+              <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+              <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi</button>
+              ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">IG ↗</a>` : ""}
+            </div>
+          </div>`);
+      });
+      stopsHtml = parts.join("");
+    } else {
+      stopsHtml = `<div class="muted-sm">Leisurely morning check-out from Hyatt Centric Zhongshan Park & airport transfer.</div>`;
+    }
 
     return `
       <div class="day-card">

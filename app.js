@@ -129,9 +129,10 @@ window.taxiPlace = (id) => {
 
 function initMap() {
   map = L.map("map", { zoomControl: true }).setView([31.2225, 121.448], 13);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-    maxZoom: 19
+  L.tileLayer("https://webrd0{s}.is.autonavi.com/appmaptile?lang=en&size=1&scale=1&style=8&x={x}&y={y}&z={z}", {
+    subdomains: ["1", "2", "3", "4"],
+    attribution: "&copy; AutoNavi",
+    maxZoom: 18
   }).addTo(map);
   markersLayer = L.layerGroup().addTo(map);
 }

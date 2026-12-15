@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shanghai — Dec 25 – Jan 1</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Shanghai</h1>
+        <span class="dates">Dec 25 – Jan 1</span>
+      </div>
+      <nav class="seg-tabs" role="tablist">
+        <button class="seg-btn active" data-tab="explore">Map &amp; List</button>
+        <button class="seg-btn" data-tab="photos">Photos</button>
+        <button class="seg-btn" data-tab="inbox">Add Link <span id="inbox-badge" class="badge hidden">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hotels Bar -->
+    <section class="hotels-grid" id="hotels-bar"></section>
+
+    <!-- TAB 1: MAP & LIST -->
+    <section id="tab-explore" class="tab-panel active">
+      <div class="map-card">
+        <div id="map"></div>
+        <div class="map-legend">
+          <span><i style="background:#1D1D1F"></i>Hotels</span>
+          <span><i style="background:#FF2D55"></i>Shops &amp; Fragrance</span>
+          <span><i style="background:#007AFF"></i>Landmarks</span>
+          <span><i style="background:#FF9500"></i>Restaurants</span>
+          <span><i style="background:#AF52DE"></i>Cafés &amp; Bars</span>
+          <span><i style="background:#FACC15"></i>Both Lists</span>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="filter-pills" id="filter-pills">
+          <button class="pill active" data-cat="all">All (34)</button>
+          <button class="pill" data-cat="shop">Shops &amp; Fragrance</button>
+          <button class="pill" data-cat="sight">Landmarks</button>
+          <button class="pill" data-cat="food">Restaurants</button>
+          <button class="pill" data-cat="cafe">Cafés &amp; Bars</button>
+          <button class="pill" data-cat="overlap">Both Lists ★</button>
+        </div>
+        <input type="search" id="search-input" class="search-box" placeholder="Search place, road, or Chinese name..." />
+      </div>
+
+      <div id="directory-list" class="dir-grid"></div>
+    </section>
+
+    <!-- TAB 2: PHOTOS -->
+    <section id="tab-photos" class="tab-panel">
+      <div id="photos-container"></div>
+    </section>
+
+    <!-- TAB 3: ADD LINK (INSTAGRAM / XIAOHONGSHU) -->
+    <section id="tab-inbox" class="tab-panel">
+      <div class="inbox-card">
+        <h2>Add Place from Instagram or Xiaohongshu</h2>
+        <p class="muted">Paste an Instagram URL or Xiaohongshu (小红书) share link/text from mobile. When you tell Antigravity to update, queued links are organized onto the map with Chinese addresses.</p>
+
+        <form id="add-link-form" class="add-form">
+          <label class="field">
+            <span>Instagram / Xiaohongshu Link or Share Text</span>
+            <textarea id="raw-link-input" rows="3" placeholder="Paste https://www.instagram.com/... or 89 ... 复制打开小红书 http://xhslink.com/..." required></textarea>
+          </label>
+
+          <div id="parsed-preview" class="parsed-preview hidden">
+            <div class="preview-meta">
+              <span id="preview-platform" class="plat-pill"></span>
+              <span id="preview-status" class="muted-sm"></span>
+            </div>
+            <div id="preview-title" class="preview-title"></div>
+            <div id="preview-url" class="preview-url"></div>
+          </div>
+
+          <div class="form-row">
+            <label class="field">
+              <span>Place Name (optional)</span>
+              <input type="text" id="place-name-input" placeholder="e.g. B&C Bakery or Cafe name" />
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <select id="place-cat-input">
+                <option value="shop">Shops &amp; Fragrance</option>
+                <option value="food">Restaurants</option>
+                <option value="cafe">Cafés &amp; Bars</option>
+                <option value="sight">Landmarks &amp; Art</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Note (optional)</span>
+            <input type="text" id="place-note-input" placeholder="e.g. Must try crab noodles, near Xintiandi" />
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Save to Mobile Inbox</button>
+            <button type="button" id="btn-submit-gh" class="btn-secondary">Send to Antigravity (GitHub)</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="inbox-section">
+        <div class="inbox-hdr">
+          <h3>Queued Links (Local &amp; Shared)</h3>
+          <button id="btn-copy-all-inbox" class="btn-ghost">Copy All for Antigravity</button>
+        </div>
+        <div id="inbox-list" class="inbox-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Taxi Driver Full-Screen Card Modal -->
+  <div id="taxi-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <span id="tm-label" class="tm-label">TAXI CARD</span>
+        <button id="tm-close" class="tm-close" aria-label="Close">✕</button>
+      </div>
+      <div class="tm-en" id="tm-en"></div>
+      <div class="tm-zh-name" id="tm-zh-name"></div>
+      <div class="tm-zh-addr" id="tm-zh-addr"></div>
+      <div class="tm-dist" id="tm-dist"></div>
+      <div class="tm-actions">
+        <button id="tm-copy" class="btn-primary">Copy Chinese Address</button>
+        <a id="tm-amap" class="btn-secondary" target="_blank" rel="noopener">Open in Amap</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden">Copied!</div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

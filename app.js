@@ -1,0 +1,551 @@
+const REPO_OWNER = "cybersweets";
+const REPO_NAME = "shanghai-trip-map";
+const INBOX_STORAGE_KEY = "shanghai_trip_mobile_inbox_v1";
+
+const CAT_COLORS = {
+  shop: "#FF2D55",
+  sight: "#007AFF",
+  food: "#FF9500",
+  cafe: "#AF52DE"
+};
+
+const CAT_LABELS = {
+  shop: "Shops & Fragrance",
+  sight: "Landmarks & Art",
+  food: "Restaurants",
+  cafe: "Cafés & Bars"
+};
+
+let DATA = { hotels: [], places: [], homewares: [] };
+let map = null;
+let markersLayer = null;
+let activeCat = "all";
+let searchQuery = "";
+let remoteIssues = [];
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function taxiEstimate(km) {
+  const driveKm = km * 1.28;
+  const rmb = Math.round(driveKm <= 3 ? 16 : 16 + (driveKm - 3) * 2.7);
+  return { km: km.toFixed(1), rmb };
+}
+
+function showToast(msg = "Copied!") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 1800);
+}
+
+async function copyText(text, label = "Copied Chinese address!") {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(label);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showToast(label);
+  }
+}
+
+function openTaxiModal(item) {
+  document.getElementById("tm-label").textContent = item.id ? `${item.id} · TAXI CARD` : "TAXI CARD";
+  document.getElementById("tm-en").textContent = item.name;
+  document.getElementById("tm-zh-name").textContent = item.zhName;
+  document.getElementById("tm-zh-addr").textContent = item.zhAddress;
+
+  const h1 = DATA.hotels[0];
+  const h2 = DATA.hotels[1];
+  if (item.lat && h1 && h2 && !item.dates) {
+    const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, item.lat, item.lng));
+    const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, item.lat, item.lng));
+    document.getElementById("tm-dist").textContent =
+      `From H1 Intercity: ${d1.km} km (~${d1.rmb} RMB) · From H2 Hyatt Centric: ${d2.km} km (~${d2.rmb} RMB)`;
+  } else {
+    document.getElementById("tm-dist").textContent = item.area || "";
+  }
+
+  document.getElementById("tm-copy").onclick = () =>
+    copyText(`${item.zhName}\n${item.zhAddress}`, "Copied Chinese address!");
+  document.getElementById("tm-amap").href =
+    `https://uri.amap.com/search?keyword=${encodeURIComponent(item.zhName + " " + item.zhAddress)}`;
+
+  document.getElementById("taxi-modal").classList.remove("hidden");
+}
+
+function renderHotels() {
+  const el = document.getElementById("hotels-bar");
+  el.innerHTML = DATA.hotels
+    .map(
+      (h) => `
+      <div class="hotel-card">
+        <div class="hotel-top">
+          <span class="hotel-tag">${h.id}</span>
+          <span class="hotel-dates">${h.dates}</span>
+        </div>
+        <div class="hotel-name">${h.name}</div>
+        <div class="hotel-zh">${h.zhName} · ${h.zhAddress}</div>
+        <div class="hotel-actions">
+          <button class="btn-sm primary" onclick="copyHotel('${h.id}')">Copy CN</button>
+          <button class="btn-sm" onclick="taxiHotel('${h.id}')">Taxi Card</button>
+        </div>
+      </div>`
+    )
+    .join("");
+}
+
+window.copyHotel = (id) => {
+  const h = DATA.hotels.find((x) => x.id === id);
+  if (h) copyText(`${h.zhName}\n${h.zhAddress}`);
+};
+window.taxiHotel = (id) => {
+  const h = DATA.hotels.find((x) => x.id === id);
+  if (h) openTaxiModal(h);
+};
+window.copyPlace = (id) => {
+  const p = DATA.places.find((x) => x.id === id);
+  if (p) copyText(`${p.zhName}\n${p.zhAddress}`);
+};
+window.taxiPlace = (id) => {
+  const p = DATA.places.find((x) => x.id === id);
+  if (p) openTaxiModal(p);
+};
+
+function initMap() {
+  map = L.map("map", { zoomControl: true }).setView([31.2225, 121.448], 13);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    maxZoom: 19
+  }).addTo(map);
+  markersLayer = L.layerGroup().addTo(map);
+}
+
+function getFilteredPlaces() {
+  const q = searchQuery.trim().toLowerCase();
+  return DATA.places.filter((p) => {
+    const matchCat =
+      activeCat === "all" ||
+      (activeCat === "overlap" && p.overlap) ||
+      p.cat === activeCat;
+    const matchQ =
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.area.toLowerCase().includes(q) ||
+      p.sub.toLowerCase().includes(q) ||
+      p.zhName.toLowerCase().includes(q) ||
+      p.zhAddress.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+}
+
+function renderMapMarkers(list) {
+  if (!markersLayer) return;
+  markersLayer.clearLayers();
+
+  DATA.hotels.forEach((h) => {
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="lf-hotel">${h.id} · ${h.id === "H1" ? "Intercity (12/25–29)" : "Hyatt Centric (12/29–1/1)"}</div>`,
+      iconSize: [140, 24],
+      iconAnchor: [70, 12]
+    });
+    L.marker([h.lat, h.lng], { icon, zIndexOffset: 500 })
+      .bindPopup(
+        `<b>${h.id} · ${h.name}</b><br>${h.dates}<br><small>${h.zhName}<br>${h.zhAddress}</small><br><button class="btn-sm primary" style="margin-top:6px" onclick="copyHotel('${h.id}')">Copy CN</button>`
+      )
+      .addTo(markersLayer);
+  });
+
+  list.forEach((p) => {
+    const color = CAT_COLORS[p.cat];
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="lf-pin ${p.overlap ? "overlap" : ""}" style="background:${color}">${p.id}</div>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
+    });
+    const h1 = DATA.hotels[0];
+    const h2 = DATA.hotels[1];
+    const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
+    const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+    L.marker([p.lat, p.lng], { icon, zIndexOffset: p.overlap ? 300 : 100 })
+      .bindPopup(
+        `<b>${p.id}. ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (~${d1.rmb} RMB) · H2: ${d2.km} km (~${d2.rmb} RMB)</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Instagram</a>` : ""}</div>`
+      )
+      .addTo(markersLayer);
+  });
+}
+
+function renderDirectory(list) {
+  const h1 = DATA.hotels[0];
+  const h2 = DATA.hotels[1];
+  const el = document.getElementById("directory-list");
+  if (!list.length) {
+    el.innerHTML = `<div class="muted">No matching places found.</div>`;
+    return;
+  }
+  el.innerHTML = list
+    .map((p) => {
+      const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
+      const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+      return `
+      <div class="place-card ${p.overlap ? "overlap" : ""}">
+        <div class="place-thumb"><img src="${p.img}" alt="${p.name}" loading="lazy" /></div>
+        <div class="place-body">
+          <div>
+            <div class="place-head">
+              <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
+              <span class="place-title">${p.name}</span>
+            </div>
+            <div class="place-sub">${p.sub} · ${p.area}</div>
+            <div class="place-dist">H1: ${d1.km} km (~${d1.rmb} RMB) · H2: ${d2.km} km (~${d2.rmb} RMB)</div>
+          </div>
+          <div class="place-zh">${p.zhName}<br>${p.zhAddress}</div>
+          <div class="place-actions">
+            <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+            <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi Card</button>
+            ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Instagram ↗</a>` : ""}
+          </div>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+function renderPhotos() {
+  const groups = [
+    { key: "shop", title: "Fragrance & Boutiques" },
+    { key: "sight", title: "Landmarks & Art" },
+    { key: "food", title: "Restaurants" },
+    { key: "cafe", title: "Cafés & Bars" }
+  ];
+  let html = groups
+    .map((g) => {
+      const items = DATA.places.filter((p) => p.cat === g.key);
+      return `
+      <div class="photos-sec">
+        <h2><i style="background:${CAT_COLORS[g.key]}"></i>${g.title}</h2>
+        <div class="photos-grid">
+          ${items
+            .map(
+              (p) => `
+            <div class="p-card ${p.overlap ? "overlap" : ""}">
+              <div class="p-img"><img src="${p.img}" alt="${p.name}" loading="lazy" /></div>
+              <div class="p-meta">
+                <div class="p-ttl">${p.id}. ${p.name}</div>
+                <div class="p-loc">${p.area} · ${p.zhName}</div>
+                <div class="place-actions">
+                  <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+                  ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">IG ↗</a>` : ""}
+                </div>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+    })
+    .join("");
+
+  html += `
+    <div class="photos-sec">
+      <h2><i style="background:#FF2D55"></i>Homewares (IG)</h2>
+      <div class="photos-grid">
+        ${DATA.homewares
+          .map(
+            (h) => `
+          <div class="p-card">
+            <div class="p-img"><img src="${h.img}" alt="${h.name}" loading="lazy" /></div>
+            <div class="p-meta">
+              <div class="p-ttl">${h.name}</div>
+              <div class="p-loc">${h.sub}</div>
+              <div class="place-actions">
+                <a class="btn-sm" href="${h.ig}" target="_blank" rel="noopener">IG ↗</a>
+              </div>
+            </div>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </div>`;
+
+  document.getElementById("photos-container").innerHTML = html;
+}
+
+// Smart parser for Instagram & Xiaohongshu (handles messy XHS share text!)
+function parseSocialInput(raw) {
+  const urlMatch = raw.match(/https?:\/\/[^\s]+/i);
+  const url = urlMatch ? urlMatch[0].replace(/[),.;]+$/, "") : "";
+  let platform = "Link";
+  if (/instagram\.com|instagr\.am/i.test(url)) platform = "Instagram";
+  else if (/xiaohongshu\.com|xhslink\.com/i.test(url)) platform = "Xiaohongshu";
+
+  const titleGuess = raw
+    .replace(/https?:\/\/[^\s]+/gi, "")
+    .replace(/复制打开小红书.*$/g, "")
+    .replace(/^\d+\s+/, "")
+    .trim()
+    .slice(0, 80);
+
+  return { url, platform, titleGuess };
+}
+
+function getLocalInbox() {
+  try {
+    return JSON.parse(localStorage.getItem(INBOX_STORAGE_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalInbox(items) {
+  localStorage.setItem(INBOX_STORAGE_KEY, JSON.stringify(items));
+  renderInbox();
+}
+
+async function fetchRemoteIssues() {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?state=open&per_page=30`);
+    if (res.ok) {
+      remoteIssues = await res.json();
+      renderInbox();
+    }
+  } catch {}
+}
+
+function renderInbox() {
+  const localItems = getLocalInbox();
+  const total = localItems.length + remoteIssues.length;
+  const badge = document.getElementById("inbox-badge");
+  if (total > 0) {
+    badge.textContent = total;
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+
+  const listEl = document.getElementById("inbox-list");
+  const cards = [];
+
+  localItems.forEach((item, idx) => {
+    cards.push(`
+      <div class="inbox-item">
+        <div>
+          <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform}</span>
+          <strong style="margin-left:6px">${item.name || item.titleGuess || "Saved Link"}</strong>
+          <span class="muted-sm"> · ${CAT_LABELS[item.cat] || item.cat} (Saved on this device)</span>
+          <div class="preview-url"><a href="${item.url}" target="_blank" rel="noopener">${item.url}</a></div>
+          ${item.note ? `<div class="muted-sm">${item.note}</div>` : ""}
+        </div>
+        <div class="place-actions">
+          <button class="btn-sm" onclick="openGhIssueForLocal(${idx})">Send to GitHub</button>
+          <button class="btn-sm" onclick="removeLocalInbox(${idx})">Delete</button>
+        </div>
+      </div>`);
+  });
+
+  remoteIssues.forEach((iss) => {
+    cards.push(`
+      <div class="inbox-item">
+        <div>
+          <span class="plat-pill">Shared Queue</span>
+          <strong style="margin-left:6px">${iss.title}</strong>
+          <div class="muted-sm">${(iss.body || "").slice(0, 140)}</div>
+        </div>
+        <a class="btn-sm" href="${iss.html_url}" target="_blank" rel="noopener">View ↗</a>
+      </div>`);
+  });
+
+  listEl.innerHTML = cards.length
+    ? cards.join("")
+    : `<div class="muted">No queued links yet. Paste an Instagram or Xiaohongshu link above!</div>`;
+}
+
+window.removeLocalInbox = (idx) => {
+  const items = getLocalInbox();
+  items.splice(idx, 1);
+  saveLocalInbox(items);
+};
+
+window.openGhIssueForLocal = (idx) => {
+  const item = getLocalInbox()[idx];
+  if (!item) return;
+  openGitHubIssue(item);
+};
+
+function openGitHubIssue(item) {
+  const title = `[${item.platform}] ${item.name || item.titleGuess || "New Shanghai Spot"}`;
+  const body = [
+    `**Platform:** ${item.platform}`,
+    `**URL:** ${item.url}`,
+    `**Category:** ${CAT_LABELS[item.cat] || item.cat}`,
+    item.note ? `**Note:** ${item.note}` : ""
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const ghUrl = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(
+    title
+  )}&body=${encodeURIComponent(body)}`;
+  window.open(ghUrl, "_blank", "noopener");
+}
+
+function setupEvents() {
+  document.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      if (btn.dataset.tab === "explore" && map) {
+        setTimeout(() => map.invalidateSize(), 100);
+      }
+    });
+  });
+
+  document.querySelectorAll("#filter-pills .pill").forEach((p) => {
+    p.addEventListener("click", () => {
+      document.querySelectorAll("#filter-pills .pill").forEach((x) => x.classList.remove("active"));
+      p.classList.add("active");
+      activeCat = p.dataset.cat;
+      const list = getFilteredPlaces();
+      renderMapMarkers(list);
+      renderDirectory(list);
+    });
+  });
+
+  document.getElementById("search-input").addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    const list = getFilteredPlaces();
+    renderMapMarkers(list);
+    renderDirectory(list);
+  });
+
+  document.getElementById("tm-close").onclick = () =>
+    document.getElementById("taxi-modal").classList.add("hidden");
+  document.querySelector(".modal-backdrop").onclick = () =>
+    document.getElementById("taxi-modal").classList.add("hidden");
+
+  let metadataTimer = null;
+  document.getElementById("raw-link-input").addEventListener("input", (e) => {
+    const parsed = parseSocialInput(e.target.value);
+    const box = document.getElementById("parsed-preview");
+    if (!parsed.url) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    const platEl = document.getElementById("preview-platform");
+    platEl.textContent = parsed.platform;
+    platEl.className = `plat-pill ${parsed.platform === "Xiaohongshu" ? "xhs" : "ig"}`;
+    document.getElementById("preview-url").textContent = parsed.url;
+    document.getElementById("preview-title").textContent = parsed.titleGuess || "Ready to save";
+    document.getElementById("preview-status").textContent = "Reading link info...";
+
+    clearTimeout(metadataTimer);
+    metadataTimer = setTimeout(async () => {
+      try {
+        const r = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(parsed.url)}`);
+        const j = await r.json();
+        if (j?.status === "success" && j.data?.title) {
+          document.getElementById("preview-title").textContent = j.data.title;
+          document.getElementById("preview-status").textContent = "Metadata loaded";
+          const nameIn = document.getElementById("place-name-input");
+          if (!nameIn.value) nameIn.value = j.data.title.slice(0, 60);
+        } else {
+          document.getElementById("preview-status").textContent = "Saved URL";
+        }
+      } catch {
+        document.getElementById("preview-status").textContent = "Saved URL";
+      }
+    }, 450);
+  });
+
+  document.getElementById("add-link-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = document.getElementById("raw-link-input").value;
+    const parsed = parseSocialInput(raw);
+    if (!parsed.url) {
+      showToast("Please paste a valid Instagram or Xiaohongshu link");
+      return;
+    }
+    const item = {
+      url: parsed.url,
+      platform: parsed.platform,
+      titleGuess: parsed.titleGuess,
+      name: document.getElementById("place-name-input").value.trim(),
+      cat: document.getElementById("place-cat-input").value,
+      note: document.getElementById("place-note-input").value.trim(),
+      createdAt: new Date().toISOString()
+    };
+    const items = getLocalInbox();
+    items.unshift(item);
+    saveLocalInbox(items);
+    e.target.reset();
+    document.getElementById("parsed-preview").classList.add("hidden");
+    showToast("Saved to Mobile Inbox!");
+  });
+
+  document.getElementById("btn-submit-gh").addEventListener("click", () => {
+    const raw = document.getElementById("raw-link-input").value;
+    const parsed = parseSocialInput(raw);
+    if (!parsed.url) {
+      showToast("Paste a link first");
+      return;
+    }
+    openGitHubIssue({
+      url: parsed.url,
+      platform: parsed.platform,
+      titleGuess: parsed.titleGuess,
+      name: document.getElementById("place-name-input").value.trim(),
+      cat: document.getElementById("place-cat-input").value,
+      note: document.getElementById("place-note-input").value.trim()
+    });
+  });
+
+  document.getElementById("btn-copy-all-inbox").addEventListener("click", () => {
+    const localItems = getLocalInbox();
+    if (!localItems.length) {
+      showToast("Inbox is empty");
+      return;
+    }
+    const text = localItems
+      .map(
+        (x, i) =>
+          `${i + 1}. [${x.platform}] ${x.name || x.titleGuess || "Spot"} (${CAT_LABELS[x.cat]})\n${x.url}${x.note ? "\nNote: " + x.note : ""}`
+      )
+      .join("\n\n");
+    copyText(`Update my Shanghai Trip Map with these new places:\n\n${text}`, "Copied all links for Antigravity!");
+  });
+}
+
+async function boot() {
+  const res = await fetch("data/places.json");
+  DATA = await res.json();
+  renderHotels();
+  initMap();
+  const list = getFilteredPlaces();
+  renderMapMarkers(list);
+  renderDirectory(list);
+  renderPhotos();
+  renderInbox();
+  fetchRemoteIssues();
+  setupEvents();
+}
+
+boot();

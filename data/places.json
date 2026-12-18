@@ -497,6 +497,62 @@
       "ig": "https://www.instagram.com/p/DZmm2F4D8rI/?img_index=2",
       "zhName": "之禾卡纷花园 ICCF Garden",
       "zhAddress": "上海市徐汇区衡山路2号"
+    },
+    {
+      "id": 35,
+      "name": "CHAGEE (Nanjing E.)",
+      "sub": "Chinese milk tea · 伯牙绝弦",
+      "area": "Nanjing E. / Bund",
+      "cat": "cafe",
+      "overlap": false,
+      "lat": 31.2368,
+      "lng": 121.482,
+      "img": "",
+      "ig": "",
+      "zhName": "霸王茶姬(南京东路店)",
+      "zhAddress": "上海市黄浦区南京东路步行街"
+    },
+    {
+      "id": 36,
+      "name": "Ah Ma Handmade",
+      "sub": "Taro & mochi milk tea",
+      "area": "Xintiandi",
+      "cat": "cafe",
+      "overlap": false,
+      "lat": 31.2195,
+      "lng": 121.4748,
+      "img": "",
+      "ig": "",
+      "zhName": "阿嬷手作(新天地店)",
+      "zhAddress": "上海市黄浦区兴业路123弄新天地南里"
+    },
+    {
+      "id": 37,
+      "name": "Molly Tea (茉莉奶白)",
+      "sub": "Jasmine floral milk tea",
+      "area": "Zhangyuan / Nanjing W.",
+      "cat": "cafe",
+      "overlap": false,
+      "lat": 31.2305,
+      "lng": 121.4622,
+      "img": "",
+      "ig": "",
+      "zhName": "茉莉奶白(南京西路/张园店)",
+      "zhAddress": "上海市静安区南京西路"
+    },
+    {
+      "id": 38,
+      "name": "CHAGEE (Zhongshan Park)",
+      "sub": "Chinese milk tea · near H2",
+      "area": "Zhongshan Park",
+      "cat": "cafe",
+      "overlap": false,
+      "lat": 31.2178,
+      "lng": 121.4168,
+      "img": "",
+      "ig": "",
+      "zhName": "霸王茶姬(长宁来福士店)",
+      "zhAddress": "上海市长宁区长宁路1139号来福士广场"
     }
   ],
   "homewares": [

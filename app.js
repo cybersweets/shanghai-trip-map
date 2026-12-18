@@ -208,7 +208,7 @@ function renderDirectory(list) {
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
       return `
       <div class="place-card ${p.overlap ? "overlap" : ""}">
-        <div class="place-thumb"><img src="${p.img}" alt="${p.name}" loading="lazy" /></div>
+        <div class="place-thumb">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" />` : `<div class="thumb-tea">${p.zhName.split("(")[0]}<br><span style="font-size:9px;opacity:0.7">Milk Tea</span></div>`}</div>
         <div class="place-body">
           <div>
             <div class="place-head">
@@ -237,10 +237,12 @@ const RECOMMENDED_ROUTE = [
     hotel: "H1 · Intercity Lujiazui",
     stops: [
       { id: 19, note: "Lujiazui · near H1" },
-      { id: 23, note: "Must-Eat · Crab roe noodles (게살 국수)" },
+      { id: 23, note: "Lunch (Must-Eat) · Crab roe noodles (게살 국수)" },
+      { id: 35, note: "Post-Lunch Milk Tea · CHAGEE 霸王茶姬 (차지)" },
       { id: 11, note: "Sichuan Mid showroom" },
-      { id: 24, note: "Nanjing E. Shengjianbao" },
-      { id: 28, note: "Must-Eat · Lamb skewers (양꼬치)" }
+      { id: 24, note: "Afternoon snack · Shengjianbao" },
+      { id: 28, note: "Dinner (Must-Eat) · Lamb skewers (양꼬치)" },
+      { id: 29, note: "Post-Dinner Café / Rooftop Bar · EDITION / YONE" }
     ]
   },
   {
@@ -249,9 +251,9 @@ const RECOMMENDED_ROUTE = [
     hotel: "H1 · Intercity Lujiazui",
     stops: [
       { id: 20, note: "Power Station of Art" },
-      { id: 25, note: "The Bund Shanghainese" },
-      { id: 29, note: "Rooftop sunset / drinks" },
-      { id: 30, note: "North Bund night view" }
+      { id: 25, note: "Lunch · The Bund Shanghainese" },
+      { id: 35, note: "Post-Lunch Milk Tea · CHAGEE 霸王茶姬 (차지)" },
+      { id: 30, note: "Evening Café / Bar · North Bund night view" }
     ]
   },
   {
@@ -259,9 +261,10 @@ const RECOMMENDED_ROUTE = [
     title: "Xintiandi & Huaihai Rd Shopping",
     hotel: "H1 · Intercity Lujiazui",
     stops: [
-      { id: 3, note: "Myrrhe 55 & café" },
+      { id: 3, note: "Morning Café & Fragrance · LE LABO" },
       { id: 6, note: "Floral & homeware" },
-      { id: 26, note: "Peking duck lunch" },
+      { id: 26, note: "Lunch · Peking duck" },
+      { id: 36, note: "Post-Lunch Milk Tea · Ah Ma Handmade 阿嬷手作 (아마수작)" },
       { id: 18, note: "Curated mall" },
       { id: 17, note: "Streetwear flagship" },
       { id: 16, note: "Leather bags" }
@@ -273,8 +276,9 @@ const RECOMMENDED_ROUTE = [
     hotel: "H1 · Intercity Lujiazui",
     stops: [
       { id: 10, note: "Historic villa" },
-      { id: 7, note: "Prada Rong Zhai" },
-      { id: 22, note: "Michelin 1-star dining" },
+      { id: 7, note: "Morning Café · Prada Rong Zhai" },
+      { id: 22, note: "Lunch · Michelin 1-star dining" },
+      { id: 37, note: "Post-Lunch Milk Tea · Molly Tea 茉莉奶白 (모리나이바이)" },
       { id: 2, note: "Jing'an Kerry fragrance" },
       { id: 13, note: "JC Plaza flagship" },
       { id: 14, note: "Department store" }
@@ -285,10 +289,11 @@ const RECOMMENDED_ROUTE = [
     title: "Move to H2 + Julu & Fumin Rd",
     hotel: "H1 → H2 · Hyatt Centric (8.1 km · 약 9,000원)",
     stops: [
-      { id: 27, note: "Terrace bistro lunch" },
+      { id: 27, note: "Lunch · Terrace bistro" },
+      { id: 34, note: "Post-Lunch Café · ICCF Garden" },
       { id: 12, note: "Indie designer select" },
       { id: 8, note: "Fashion & home" },
-      { id: 34, note: "Design café" }
+      { id: 38, note: "Post-Dinner Milk Tea · CHAGEE 霸王茶姬 (near H2)" }
     ]
   },
   {
@@ -298,10 +303,12 @@ const RECOMMENDED_ROUTE = [
     stops: [
       { id: 15, note: "Anfu Rd knitwear" },
       { id: 5, note: "Hunan Rd woody fragrance" },
+      { id: 34, note: "Afternoon Café Break · ICCF Garden" },
       { id: 9, note: "Wukang Rd flagship" },
       { id: 4, note: "Souvenir perfume" },
       { id: 1, note: "Taiyuan Rd niche fragrance" },
-      { id: 21, note: "Vintage furnishings" }
+      { id: 21, note: "Vintage furnishings" },
+      { id: 38, note: "Post-Dinner Milk Tea · CHAGEE 霸王茶姬 (near H2)" }
     ]
   },
   {
@@ -309,9 +316,10 @@ const RECOMMENDED_ROUTE = [
     title: "Xinhua Rd Café Walk & NYE",
     hotel: "H2 · Hyatt Centric (5 min away)",
     stops: [
-      { id: 33, note: "Park Dimanche coffee" },
-      { id: 32, note: "Espresso bar" },
-      { id: 31, note: "Garden café" }
+      { id: 33, note: "Morning Café · Park Dimanche coffee" },
+      { id: 32, note: "Afternoon Café · Pincle Coffee" },
+      { id: 31, note: "Garden Café · Hudec Garden" },
+      { id: 38, note: "Evening Milk Tea · CHAGEE 霸王茶姬 (near H2)" }
     ]
   },
   {
@@ -400,7 +408,7 @@ function renderPhotos() {
             .map(
               (p) => `
             <div class="p-card ${p.overlap ? "overlap" : ""}">
-              <div class="p-img"><img src="${p.img}" alt="${p.name}" loading="lazy" /></div>
+              <div class="p-img">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" />` : `<div class="thumb-tea" style="font-size:16px">${p.zhName.split("(")[0]}<br><span style="font-size:11px;opacity:0.7">Chinese Milk Tea</span></div>`}</div>
               <div class="p-meta">
                 <div class="p-ttl">${p.id}. ${p.name}</div>
                 <div class="p-loc">${p.area} · ${p.zhName}</div>

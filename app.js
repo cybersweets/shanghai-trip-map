@@ -1325,39 +1325,39 @@ function setupEvents() {
 }
 
 const MAKEUP_20 = [
-  { name: "1. 윤경 추천 샵/출장", contact: "xX781294969", contactType: "WeChat", price: "출장 488위안 / 샵 258위안 / 헤어만 88위안", hygiene: false, note: "코쉐딩·립 찰떡, 신천지 도보 700m (黄浦区普安路128号淮海大厦东楼5楼520室)", url: "https://www.instagram.com/p/DgMvXZ0yJEJ/" },
-  { name: "2. 🦊 화려한 중녀st 쌤 (아무말아카이브 1)", contact: "isjx1998", contactType: "WeChat / IG", price: "호텔 출장 (문의)", hygiene: false, note: "파우더 얇게 여러 번 = 지속력 최고, 쌍테+앙큼폭스 고양이상 장인", url: "https://www.instagram.com/p/DfB9lWkxMHK/" },
-  { name: "3. 🧚🏻 한국 무드st 쌤 (아무말아카이브 2)", contact: "honey_ovo_ping", contactType: "WeChat / XHS", price: "호텔 출장 (문의)", hygiene: false, note: "얇고 투명한 피부 표현 + 한국 인플루언서 무드, 매우 친절", url: "https://www.instagram.com/p/DfB9lWkxMHK/" },
-  { name: "4. 연수 추천 위생 청결 출장 쌤", contact: "", contactType: "IG Reel", price: "약 6만원대 (2시간 소요)", hygiene: true, note: "✓ 위생 검증: 오시자마자 손 씻고 퍼프 전부 새 제품 + 버블 마스크 기초 사용, 트러블 X", url: "https://www.instagram.com/p/DYwdcnXToKg/" },
-  { name: "5. 미래 추천 브러쉬 청결 출장 쌤", contact: "", contactType: "IG Reel", price: "약 6만원대 (카카오페이 가능)", hygiene: true, note: "✓ 위생 검증: 브러쉬 매우 깨끗, 기초 탄탄+파우더 지속력 대박, 눈썹 추천", url: "https://www.instagram.com/p/DgW9nUAtQ09/" },
-  { name: "6. 소아이미학 (小艾美学)", contact: "Xuchen959585", contactType: "WeChat", price: "출장 일상 299위안 / 화려 369위안 (예약금 100위안)", hygiene: false, note: "인서·하디미·수민 다수 추천, 2인 2~2.5시간 (선생님 랜덤 배정)", url: "https://www.instagram.com/p/DgZevCYyyIA/" },
-  { name: "7. 모하뉴 추천 출장 언니", contact: "xfkx99", contactType: "WeChat", price: "보증금 200위안 (레퍼런스별 상이)", hygiene: false, note: "내돈내산 출장 헤메 대성공 후기", url: "https://www.instagram.com/p/DgsFQEBi2fP/" },
-  { name: "8. 무지 메이크업 (MuZi / 莯子)", contact: "xuchen959583", contactType: "WeChat", price: "299~350위안 (약 6만원대)", hygiene: false, note: "상하이 전 지역 호텔 출장, 도우인 속눈썹·눈매 확장 강점", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%B6%9C%EC%9E%A5%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
-  { name: "9. 징안구 디테일 출장 샵", contact: "YXCZ90", contactType: "WeChat", price: "약 348위안", hygiene: false, note: "징안구·시내 중심가 출장, 꼼꼼한 헤어·메이크업 디테일", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%B6%9C%EC%9E%A5%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
-  { name: "10. 초연미학 (CY初颜美学)", contact: "IG DM", contactType: "Instagram", price: "샵 / 출장 문의", hygiene: false, note: "촉촉한 광채 베이스 + 청순 강아지 눈 + 글로시 립 한국 스타일", url: "https://www.instagram.com/p/DgMx2PKv8J4/" },
-  { name: "11. Han雪梨 (Shanghai Makeup)", contact: "IG DM", contactType: "Instagram", price: "호텔 출장 (문의)", hygiene: false, note: "한국인 여행객 전용 호텔 방문 헤메 전문", url: "https://www.instagram.com/p/DfzZ_GXNWpM/" },
-  { name: "12. 규찮 추천 헤어 강점 출장 쌤", contact: "", contactType: "IG Reel", price: "출장 헤메", hygiene: false, note: "헤어 디테일 최상, 무한 칭찬 + 스냅 사진 많이 찍어줌", url: "https://www.instagram.com/p/DhFMQTaowR9/" },
-  { name: "13. 방은미 추천 개인 쌤 (앞머리/쌍테)", contact: "IG DM", contactType: "Instagram", price: "출장 2인 동시 가능", hygiene: false, note: "앞머리 본드 고정+흑채+쌍테+귀 테이프까지 꼼꼼한 개인 쌤", url: "https://www.instagram.com/p/De0E8ktRG5Y/" },
-  { name: "14. 여니 추천 한국 느낌 언니", contact: "IG DM", contactType: "Instagram", price: "출장 헤메", hygiene: false, note: "3일 내내 받은 한국 감성 찰떡 아티스트", url: "https://www.instagram.com/p/DedWHKGJYl8/" },
-  { name: "15. 지예지예 메이크업 쌤", contact: "IG DM", contactType: "Instagram", price: "출장/샵 문의", hygiene: false, note: "인스타 후기 추천 쌤", url: "https://www.instagram.com/p/DgAhvD2S2od/" },
-  { name: "16. 95makeup", contact: "IG DM", contactType: "Instagram", price: "헤어 포함 맞춤형 출장", hygiene: false, note: "얼굴형·분위기 맞춤 호텔 방문 스타일링", url: "https://www.instagram.com/p/DfwQK_nz1bs/" },
-  { name: "17. 죽간묵 (竹间墨 · 예원)", contact: "Zhujianmo111", contactType: "WeChat", price: "한푸+헤메+스냅 패키지", hygiene: false, note: "예원 인근 한국인 후기 최다 왕홍 스튜디오", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%99%95%ED%99%8D%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
-  { name: "18. 즈밍얼 좡자오팡 (知名儿妆造坊)", contact: "Zhiminger111", contactType: "WeChat", price: "한푸/치파오+헤메", hygiene: false, note: "예원 인근, 외국인(한/일) 응대 경험 풍부", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%99%95%ED%99%8D%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
-  { name: "19. 한의화상 (汉仪华裳 · 예원점)", contact: "hyhsyuyuan", contactType: "WeChat", price: "의상+헤메+1:1 스냅", hygiene: false, note: "Tel: 18019741829 · 예원 야간 스냅 동선 최적", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%98%88%EC%9B%90%20%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
-  { name: "20. 춘불완한푸촬영 (春不晚)", contact: "15618890103", contactType: "WeChat", price: "왕홍 헤메+스냅", hygiene: false, note: "화려한 왕홍 스타일링·고퀄리티 스냅", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%99%95%ED%99%8D%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" }
+  { name: "1. 윤경 추천 샵/출장", img: "assets/photos/cand_m1.jpg", contact: "xX781294969", contactType: "WeChat", price: "출장 488위안 / 샵 258위안 / 헤어만 88위안", hygiene: false, note: "코쉐딩·립 찰떡, 헤어만 다음날 재예약할 정도로 만족 · 신천지 도보 700m (黄浦区普安路128号520室)", url: "https://www.instagram.com/p/DgMvXZ0yJEJ/" },
+  { name: "2. 🦊 화려한 중녀st 쌤 (아무말아카이브 1)", img: "assets/photos/cand_m2.jpg", contact: "isjx1998", contactType: "WeChat / IG", price: "호텔 출장 (문의)", hygiene: false, note: "파우더 얇게 여러 번 = 지속력 최고, 쌍테+앙큼폭스 고양이상 장인", url: "https://www.instagram.com/p/DfB9lWkxMHK/" },
+  { name: "3. 🧚🏻 한국 무드st 쌤 (아무말아카이브 2)", img: "assets/photos/cand_m3.jpg", contact: "honey_ovo_ping", contactType: "WeChat / XHS", price: "호텔 출장 (문의)", hygiene: false, note: "얇고 투명한 피부 표현 + 한국 인플루언서 무드, 매우 친절", url: "https://www.instagram.com/p/DfB9lWkxMHK/" },
+  { name: "4. 연수 추천 위생 청결 출장 쌤", img: "assets/photos/cand_m4.jpg", contact: "", contactType: "IG Reel", price: "약 6만원대 (2시간 소요)", hygiene: true, note: "✓ 위생 검증: 오자마자 손 씻고 퍼프 전부 새 제품 + 버블 마스크 기초 사용, 트러블 X", url: "https://www.instagram.com/p/DYwdcnXToKg/" },
+  { name: "5. 미래 추천 브러쉬 청결 출장 쌤", img: "assets/photos/cand_m5.jpg", contact: "", contactType: "IG Reel", price: "약 6만원대 (카카오페이 가능)", hygiene: true, note: "✓ 위생 검증: 브러쉬 매우 깨끗, 기초 탄탄+파우더 지속력 대박, 눈썹 추천", url: "https://www.instagram.com/p/DgW9nUAtQ09/" },
+  { name: "6. 소아이미학 (小艾美学)", img: "assets/photos/cand_m6.jpg", contact: "Xuchen959585", contactType: "WeChat", price: "출장 일상 299위안 / 화려 369위안 (예약금 100위안)", hygiene: false, note: "인서·하디미·수민 다수 추천, 2인 2~2.5시간 (선생님 랜덤 배정)", url: "https://www.instagram.com/p/DgZevCYyyIA/" },
+  { name: "7. 모하뉴 추천 출장 언니", img: "assets/photos/cand_m7.jpg", contact: "xfkx99", contactType: "WeChat", price: "보증금 200위안 (레퍼런스별 상이)", hygiene: false, note: "내돈내산 출장 헤메 대성공 후기", url: "https://www.instagram.com/p/DgsFQEBi2fP/" },
+  { name: "8. 하디미 추천 도우인 출장 쌤", img: "assets/photos/cand_m8.jpg", contact: "Xuchen959585", contactType: "WeChat", price: "Tel: 19243040823", hygiene: false, note: "아침에 숙소에서 편하게 받는 도우인 헤메 대성공", url: "https://www.instagram.com/p/DXRT_PIj1w9/" },
+  { name: "9. 수민 추천 출장 헤메", img: "assets/photos/cand_m9.jpg", contact: "Xuchen959585", contactType: "WeChat", price: "출장 헤메", hygiene: false, note: "두 번, 세 번 추천하는 편하고 예쁜 상하이 메이크업", url: "https://www.instagram.com/p/DfxFDXYzmps/" },
+  { name: "10. 초연미학 (CY初颜美学)", img: "assets/photos/cand_m10.jpg", contact: "IG DM", contactType: "Instagram", price: "샵 / 출장 문의", hygiene: false, note: "촉촉한 광채 베이스 + 청순 강아지 눈 + 글로시 립 한국 스타일", url: "https://www.instagram.com/p/DgMx2PKv8J4/" },
+  { name: "11. Han雪梨 (Shanghai Makeup)", img: "assets/photos/cand_m11.jpg", contact: "IG DM", contactType: "Instagram", price: "호텔 출장 (문의)", hygiene: false, note: "한국인 여행객 전용 호텔 방문 헤메 전문", url: "https://www.instagram.com/p/DfzZ_GXNWpM/" },
+  { name: "12. 규찮 추천 헤어 강점 출장 쌤", img: "assets/photos/cand_m12.jpg", contact: "", contactType: "IG Reel", price: "출장 헤메", hygiene: false, note: "헤어 디테일 최상, 무한 칭찬 + 스냅 사진 많이 찍어줌", url: "https://www.instagram.com/p/DhFMQTaowR9/" },
+  { name: "13. 방은미 추천 개인 쌤 (앞머리/쌍테)", img: "assets/photos/cand_m13.jpg", contact: "IG DM", contactType: "Instagram", price: "출장 2인 동시 가능", hygiene: false, note: "앞머리 본드 고정+흑채+쌍테+귀 테이프까지 꼼꼼한 개인 쌤", url: "https://www.instagram.com/p/De0E8ktRG5Y/" },
+  { name: "14. 여니 추천 한국 느낌 언니", img: "assets/photos/cand_m14.jpg", contact: "IG DM", contactType: "Instagram", price: "출장 헤메", hygiene: false, note: "3일 내내 받은 한국 감성 찰떡 아티스트", url: "https://www.instagram.com/p/DedWHKGJYl8/" },
+  { name: "15. 지예지예 메이크업 쌤", img: "assets/photos/cand_m15.jpg", contact: "IG DM", contactType: "Instagram", price: "출장/샵 문의", hygiene: false, note: "인스타 후기 추천 쌤", url: "https://www.instagram.com/p/DgAhvD2S2od/" },
+  { name: "16. 95makeup", img: "assets/photos/cand_m16.jpg", contact: "IG DM", contactType: "Instagram", price: "헤어 포함 맞춤형 출장", hygiene: false, note: "얼굴형·분위기 맞춤 호텔 방문 스타일링", url: "https://www.instagram.com/p/DfwQK_nz1bs/" },
+  { name: "17. 주소현 추천 50분 금손 출장 쌤", img: "assets/photos/cand_m17.jpg", contact: "zjshhh", contactType: "할인코드", price: "10% 할인 (zjshhh)", hygiene: false, note: "헤메 합쳐서 50분 만에 끝내는 초고속 금손, 중간 수정 반영 빠름", url: "https://www.instagram.com/p/Del6HGBD1Sb/" },
+  { name: "18. 샤오창란 (小苍兰 Xiaocanglan)", img: "assets/photos/cand_m18.jpg", contact: "xiaocanglan111", contactType: "Instagram", price: "치파오+헤메 체험", hygiene: false, note: "헤메 맛집으로 유명한 치파오/왕홍 체험 샵", url: "https://www.instagram.com/p/DgfeLZxpf4N/" },
+  { name: "19. 운지영 한푸사진관 (云栀影 · 예원)", img: "assets/photos/cand_m19.jpg", contact: "shanghai.pick", contactType: "Instagram", price: "치파오+헤메", hygiene: false, note: "예원점 치파오걸즈 헤메+스냅 체험", url: "https://www.instagram.com/p/Dgwx4gMzsaj/" },
+  { name: "20. GIANNA 추천 $60 호텔 출장 헤메", img: "assets/photos/cand_m20.jpg", contact: "IG DM", contactType: "Instagram", price: "약 $60 (헤어+메이크업)", hygiene: false, note: "호텔 방으로 직접 방문하는 가성비 헤메", url: "https://www.instagram.com/p/DgEVFSJNzT-/" }
 ];
 
 const PHOTOGRAPHERS_10 = [
-  { name: "1. 다람지현 추천 와이탄 1등 작가 (영어 가능)", contact: "IG DM", price: "1장 25위안 (47장 1,000위안 할인)", note: "와이탄 2곳+동방명주 스팟 안내, 영어 소통 원활, 위챗 사전예약", url: "https://www.instagram.com/p/DXeLLO3k4gh/" },
-  { name: "2. 다람지현 추천 우캉멘션 작가", contact: "IG DM", price: "1장 30위안", note: "우캉멘션 낮 스냅 전문, 호객 작가 피하고 사전 예약 추천", url: "https://www.instagram.com/p/DXeLLO3k4gh/" },
-  { name: "3. Lia 리아 (와이탄 여성 사진작가)", contact: "IG DM", price: "1장 30위안 (보정 포함)", note: "자세 하나하나 티칭 + 감각적 보정 + 휴대폰 빠른 전송, 마음에 드는 사진만 결제", url: "https://www.instagram.com/p/DfjnSSNSKk7/" },
-  { name: "4. 하트시그널 우열 와이탄 작가 (해피해일리)", contact: "IG DM", price: "장당 결제 (구매 강요 X)", note: "한국어 패치 완료 + 포즈 티칭 + A급 보정 실력", url: "https://www.instagram.com/p/DgkBkttyqz_/" },
-  { name: "5. 와이탄 이모키드 길거리 스냅 (KARI)", contact: "IG 고정댓글", price: "현장/사전 문의", note: "유니크한 스트릿 감성 와이탄 야경 인생샷", url: "https://www.instagram.com/p/DRqrlUjATzK/" },
-  { name: "6. PhotoWith 셀프 스튜디오 (허동구거점)", contact: "워크인/현장", price: "인화+보정 패키지", note: "연예인·인플루언서 핫플, #10 호둥구거 바로 안 (예쁜 초록/빈티지 배경)", url: "https://www.instagram.com/p/DaNeYmxTy8E/" },
-  { name: "7. PhotoWith 셀프 스튜디오 (샹양난루점)", contact: "워크인/현장", price: "인화+보정 패키지", note: "대기 적은 지점 공략 가능, 촬영 후 즉시 인화", url: "https://www.instagram.com/p/DgM4iqozXnd/" },
-  { name: "8. 튤니 추천 와이탄 스냅 작가", contact: "IG DM", price: "코스별 상이", note: "포즈 티칭 + 중티나지만 만족도 높은 인생 스냅", url: "https://www.instagram.com/p/DhHlRUGRZ_W/" },
-  { name: "9. 마이리얼트립 / 클룩 한국인 스냅 작가", contact: "앱 예약", price: "1~2시간 코스", note: "한국어 소통 + 자연스러운 K-보정 + 정식 스튜디오 안전 촬영", url: "https://www.myrealtrip.com/search?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%8A%A4%EB%83%85" },
-  { name: "10. 이설아 추천 와이탄 스트릿 스냅", contact: "IG DM", price: "장당/패키지", note: "와이탄 인생샷 포토스팟 3곳 동선 안내", url: "https://www.instagram.com/p/DZNMQ54zXzw/" }
+  { name: "1. 👩 Lia 리아 (와이탄 여성 사진작가)", img: "assets/photos/cand_p1.jpg", contact: "IG DM", price: "1장 30위안 (보정 포함)", note: "와이탄 여성 작가 · 포즈 티칭+감각적 보정+빠른 폰 전송, 마음에 드는 사진만 결제", url: "https://www.instagram.com/p/DgrNQkaSVTO/" },
+  { name: "2. 👩 KARI 추천 와이탄 여성 소녀 작가", img: "assets/photos/cand_p2.jpg", contact: "IG 고정댓글", price: "현장/사전 문의", note: "100만뷰 화제의 와이탄 여성 작가 · 기가 막힌 구도와 친절한 진행", url: "https://www.instagram.com/p/De9BmpQBUVu/" },
+  { name: "3. 👩 Lia 리아 (와이탄 야경 스냅)", img: "assets/photos/cand_p3.jpg", contact: "IG DM", price: "1장 30위안 (보정 포함)", note: "와이탄 밤 야경 실사 포트폴리오 다수", url: "https://www.instagram.com/p/DfjnSSNSKk7/" },
+  { name: "4. 다람지현 추천 와이탄/우캉 작가 (영어 가능)", img: "assets/photos/cand_p4.jpg", contact: "IG DM", price: "와이탄 25위안 / 우캉 30위안", note: "와이탄 2곳+동방명주 안내, 영어 소통 원활, 위챗 사전예약 필수", url: "https://www.instagram.com/p/DXeLLO3k4gh/" },
+  { name: "5. 해피해일리 추천 와이탄 작가 (한국어 가능)", img: "assets/photos/cand_p5.jpg", contact: "IG DM", price: "장당 결제 (구매 강요 X)", note: "하트시그널 우열 와이탄 스냅 작가 · 한국어 패치+포즈 티칭+A급 보정", url: "https://www.instagram.com/p/DgkBkttyqz_/" },
+  { name: "6. 포니 추천 우캉멘션+와이탄 작가", img: "assets/photos/cand_p6.jpg", contact: "IG DM", price: "위챗 사전예약", note: "단속 피해 미리 예약하는 낮 우캉멘션·밤 와이탄 스냅 작가", url: "https://www.instagram.com/p/DWt39LCCWER/" },
+  { name: "7. KARI 와이탄 스트릿 스냅 1탄", img: "assets/photos/cand_p7.jpg", contact: "IG 고정댓글", price: "현장/사전 문의", note: "동방명주 배경 와이탄 야경 인생샷", url: "https://www.instagram.com/p/DRqrlUjATzK/" },
+  { name: "8. PhotoWith 셀프 스튜디오 (허동구거점)", img: "assets/photos/cand_p8.jpg", contact: "워크인/현장", price: "인화+보정 패키지", note: "#10 호둥구거 내 위치 · 빈티지 감성 셀프/직원 촬영 스튜디오", url: "https://www.instagram.com/p/DaNeYmxTy8E/" },
+  { name: "9. PhotoWith 셀프 스튜디오 (샹양난루점)", img: "assets/photos/cand_p9.jpg", contact: "워크인/현장", price: "인화+보정 패키지", note: "연예인·인플루언서 핫플 · 보정 후 즉시 인화", url: "https://www.instagram.com/p/DgM4iqozXnd/" },
+  { name: "10. Kevin Photography (한국어 가능)", img: "assets/photos/cand_p10.jpg", contact: "WeChat 2260028900", price: "1장 6천원대 (선택 구매)", note: "우캉멘션·와이탄 · 한국어 소통 가능, 포즈 풀가이드", url: "https://www.instagram.com/p/DcJiLy3JEOh/" }
 ];
 
 const APPS_AND_VPN = [
@@ -1413,18 +1413,21 @@ function renderCandidates() {
           ${MAKEUP_20.map(
             (m) => `
             <div class="cand-card">
-              <div>
-                <div class="cand-top">
-                  <div class="cand-title">${m.name}</div>
-                  ${m.hygiene ? `<span class="hygiene-pill">✓ 위생검증</span>` : ""}
+              <div class="cand-thumb"><img src="${m.img}" alt="${m.name}" loading="lazy" /></div>
+              <div class="cand-body">
+                <div>
+                  <div class="cand-top">
+                    <div class="cand-title">${m.name}</div>
+                    ${m.hygiene ? `<span class="hygiene-pill">✓ 위생검증</span>` : ""}
+                  </div>
+                  <div class="cand-sub">${m.price} ${m.contact ? `· ${m.contactType}: <b>${m.contact}</b>` : ""}</div>
+                  <div class="cand-note" style="margin-top:4px">${m.note}</div>
                 </div>
-                <div class="cand-sub">${m.price} ${m.contact ? `· ${m.contactType}: <b>${m.contact}</b>` : ""}</div>
-                <div class="cand-note" style="margin-top:4px">${m.note}</div>
-              </div>
-              <div class="place-actions">
-                ${m.contact && !m.contact.includes("DM") ? `<button class="btn-sm primary" onclick="copyText('${m.contact}', 'Copied ID: ${m.contact}')">Copy ID</button>` : ""}
-                <button class="btn-sm" onclick="quickReserveCandidate('${m.name.replace(/'/g, "")}', 'Hair & Makeup', '${(m.contact ? m.contactType + ": " + m.contact + " · " : "") + m.price}')">+ Reserve</button>
-                <a class="btn-sm" href="${m.url}" target="_blank" rel="noopener">Reel ↗</a>
+                <div class="place-actions">
+                  ${m.contact && !m.contact.includes("DM") ? `<button class="btn-sm primary" onclick="copyText('${m.contact}', 'Copied ID: ${m.contact}')">Copy ID</button>` : ""}
+                  <button class="btn-sm" onclick="quickReserveCandidate('${m.name.replace(/'/g, "")}', 'Hair & Makeup', '${(m.contact ? m.contactType + ": " + m.contact + " · " : "") + m.price}')">+ Reserve</button>
+                  <a class="btn-sm" href="${m.url}" target="_blank" rel="noopener">Reel ↗</a>
+                </div>
               </div>
             </div>`
           ).join("")}
@@ -1443,14 +1446,17 @@ function renderCandidates() {
           ${PHOTOGRAPHERS_10.map(
             (ph) => `
             <div class="cand-card">
-              <div>
-                <div class="cand-title">${ph.name}</div>
-                <div class="cand-sub">${ph.price} · ${ph.contact}</div>
-                <div class="cand-note" style="margin-top:4px">${ph.note}</div>
-              </div>
-              <div class="place-actions">
-                <button class="btn-sm" onclick="quickReserveCandidate('${ph.name.replace(/'/g, "")}', 'Show / Ticket', '${ph.price} · ${ph.contact}')">+ Reserve</button>
-                <a class="btn-sm" href="${ph.url}" target="_blank" rel="noopener">Link ↗</a>
+              <div class="cand-thumb"><img src="${ph.img}" alt="${ph.name}" loading="lazy" /></div>
+              <div class="cand-body">
+                <div>
+                  <div class="cand-title">${ph.name}</div>
+                  <div class="cand-sub">${ph.price} · ${ph.contact}</div>
+                  <div class="cand-note" style="margin-top:4px">${ph.note}</div>
+                </div>
+                <div class="place-actions">
+                  <button class="btn-sm" onclick="quickReserveCandidate('${ph.name.replace(/'/g, "")}', 'Show / Ticket', '${ph.price} · ${ph.contact}')">+ Reserve</button>
+                  <a class="btn-sm" href="${ph.url}" target="_blank" rel="noopener">Link ↗</a>
+                </div>
               </div>
             </div>`
           ).join("")}
@@ -1494,18 +1500,21 @@ function renderCandidates() {
             const resCat = p.cat === "bar" ? "Bar / Café" : p.cat === "shop" ? "Hair & Makeup" : "Restaurant";
             return `
             <div class="cand-card">
-              <div>
-                <div class="cand-top">
-                  <div class="cand-title">#${p.id} ${p.name} (${p.zhName})</div>
-                  ${byTagHtml(p.by)}
+              ${p.img ? `<div class="cand-thumb"><img src="${p.img}" alt="${p.name}" loading="lazy" /></div>` : ""}
+              <div class="cand-body">
+                <div>
+                  <div class="cand-top">
+                    <div class="cand-title">#${p.id} ${p.name} (${p.zhName})</div>
+                    ${byTagHtml(p.by)}
+                  </div>
+                  <div class="cand-sub">${p.area} · ${b.method}</div>
+                  <div class="cand-note" style="margin-top:4px">${b.note}</div>
                 </div>
-                <div class="cand-sub">${p.area} · ${b.method}</div>
-                <div class="cand-note" style="margin-top:4px">${b.note}</div>
-              </div>
-              <div class="place-actions">
-                <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
-                <button class="btn-sm" onclick="quickReserveCandidate('#${p.id} ${p.name.replace(/'/g, "")}', '${resCat}', '${b.method}')">+ Reserve</button>
-                ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
+                <div class="place-actions">
+                  <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+                  <button class="btn-sm" onclick="quickReserveCandidate('#${p.id} ${p.name.replace(/'/g, "")}', '${resCat}', '${b.method}')">+ Reserve</button>
+                  ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
+                </div>
               </div>
             </div>`;
           }).join("")}

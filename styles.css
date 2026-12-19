@@ -579,12 +579,34 @@ body {
 .cand-card {
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 11px 12px;
+  padding: 10px 12px;
   background: var(--surface);
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.cand-thumb {
+  width: 68px;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+}
+.cand-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cand-body {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 7px;
+  gap: 6px;
 }
 .cand-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .cand-title { font-size: 13.5px; font-weight: 700; }

@@ -554,18 +554,30 @@ function renderInbox() {
       </div>`);
   });
 
-  uniqueLocal.forEach((item, idx) => {
+  const sendAllBtn = document.getElementById("btn-send-all-local");
+  if (sendAllBtn) {
+    if (uniqueLocal.length > 0) {
+      sendAllBtn.textContent = `Send All (${uniqueLocal.length}) to Server`;
+      sendAllBtn.classList.remove("hidden");
+    } else {
+      sendAllBtn.classList.add("hidden");
+    }
+  }
+
+  uniqueLocal.forEach((item) => {
+    const origIdx = localItems.findIndex((x) => x.url === item.url && x.createdAt === item.createdAt);
     cards.push(`
       <div class="inbox-item">
         <div>
           <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform}</span>
           <strong style="margin-left:6px">${item.name || item.titleGuess || "Saved Link"}</strong>
-          <span class="muted-sm"> · ${CAT_LABELS[item.cat] || item.cat} (Local)</span>
+          <span class="muted-sm"> · ${CAT_LABELS[item.cat] || item.cat} (On This Phone)</span>
           <div class="preview-url"><a href="${item.url}" target="_blank" rel="noopener">${item.url}</a></div>
           ${item.note ? `<div class="muted-sm">${item.note}</div>` : ""}
         </div>
         <div class="place-actions">
-          <button class="btn-sm" onclick="removeLocalInbox(${idx})">Delete</button>
+          <button class="btn-sm primary" onclick="sendLocalToServer(${origIdx})">Send</button>
+          <button class="btn-sm" onclick="removeLocalInbox(${origIdx})">Delete</button>
         </div>
       </div>`);
   });
@@ -591,6 +603,20 @@ window.removeLocalInbox = (idx) => {
   const items = getLocalInbox();
   items.splice(idx, 1);
   saveLocalInbox(items);
+};
+
+window.sendLocalToServer = async (idx) => {
+  const items = getLocalInbox();
+  const item = items[idx];
+  if (!item) return;
+  const ok = await publishToSharedInbox(item);
+  if (ok) {
+    sharedNtfyItems.unshift(item);
+    renderInbox();
+    showToast("Sent to shared server!");
+  } else {
+    showToast("Failed to send — check network");
+  }
 };
 
 window.openGhIssueForLocal = (idx) => {
@@ -721,6 +747,26 @@ function setupEvents() {
   document.getElementById("btn-refresh-inbox").addEventListener("click", async () => {
     await fetchRemoteIssues();
     showToast("Refreshed shared links!");
+  });
+
+  document.getElementById("btn-send-all-local").addEventListener("click", async () => {
+    const localItems = getLocalInbox();
+    const seenUrls = new Set(sharedNtfyItems.map((x) => x.url));
+    const pending = localItems.filter((x) => !seenUrls.has(x.url));
+    if (!pending.length) {
+      showToast("All local links are already shared!");
+      return;
+    }
+    let sent = 0;
+    for (const item of pending) {
+      const ok = await publishToSharedInbox(item);
+      if (ok) {
+        sharedNtfyItems.unshift(item);
+        sent++;
+      }
+    }
+    renderInbox();
+    showToast(sent ? `Sent ${sent} link(s) to server!` : "Failed to send");
   });
 
   document.getElementById("btn-submit-gh").addEventListener("click", () => {

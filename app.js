@@ -1361,14 +1361,14 @@ const PHOTOGRAPHERS_10 = [
 ];
 
 const APPS_AND_VPN = [
-  { name: "VPN / eSIM (인스타·구글·카톡)", cat: "필수 통신", note: "한국 통신사 로밍 또는 홍콩/마카오 경유 여행자 eSIM(자동 VPN)을 쓰면 별도 VPN 없이 인스타·구글·유튜브·카톡 전부 바로 됨! 현지 와이파이/중국 유심 쓸 때만 LetsVPN·Astrill 등 유료 VPN 필수 (무료 VPN은 중국에서 거의 차단됨)" },
-  { name: "Alipay (알리페이 · 支付宝)", cat: "결제 · 택시 · 지하철", note: "현금 0원으로 결제 100% 가능 (트래블월렛/신용카드 등록, 200위안 초과 시 3% 수수료). 앱 내 DiDi 미니앱으로 택시 호출 & Metro QR로 지하철 탑승까지 한 번에 해결" },
-  { name: "WeChat (위챗 · 微信)", cat: "예약 · 줄서기 · 번역", note: "헤메/스냅/식당 예약 소통 필수 (위챗 내 자동 번역 기능). 헌지우이치엔(#28) 등 인기 맛집 원격 웨이팅 QR 스캔은 위챗으로만 가능" },
-  { name: "Amap (고덕지도 · 高德地图)", cat: "중국 네비/지도", note: "중국은 구글맵 위치가 어긋남! 영문판 지원, 이 웹사이트의 'Open in Amap' 또는 중국어 주소 복붙으로 길찾기·도보·택시 정확도 100%" },
-  { name: "DiDi (디디추싱 · 滴滴出行)", cat: "택시 호출", note: "알리페이 안 미니앱으로도 가능하지만 영문 전용 DiDi 앱을 받아두면 카드 결제·목적지 복붙이 더 편함 (상하이 30분 이동 약 1만원 수준)" },
-  { name: "Dianping (따종디엔핑 · 大众点评)", cat: "맛집 웨이팅 · 예약", note: "중국판 캐치테이블/망고플레이트. 미슐랭/인기 식당 실시간 웨이팅, 예약, 메뉴 사진 확인용" },
-  { name: "Papago (파파고) & Trip.com", cat: "번역 · 호텔/티켓", note: "메뉴판 카메라 번역은 파파고, 호텔·기차표·헤드스파/디즈니/전시 티켓은 트립닷컴(한국어·원화 결제)" },
-  { name: "Meituan (메이투안 · 美团) / Metro大都会", cat: "배달 · 지하철", note: "루나베리 망고·밀크티·야식 호텔 배달(배달비 0원~소액)은 메이투안, 지하철 전용은 Metro大都会(또는 알리페이 교통카드)" }
+  { name: "VPN / eSIM (인스타·구글·카톡)", cat: "필수 통신", note: "한국 통신사 로밍 또는 홍콩/마카오 경유 여행자 eSIM(자동 VPN)을 쓰면 별도 VPN 없이 인스타·구글·유튜브·카톡 전부 바로 됨! 현지 와이파이/중국 유심 쓸 때만 LetsVPN·Astrill 등 유료 VPN 필수", links: [{ label: "LetsVPN App Store ↗", url: "https://apps.apple.com/kr/app/%E5%BF%AB%E8%BF%9Evpn/id1471102783?uo=4" }] },
+  { name: "Alipay (알리페이 · 支付宝)", cat: "결제 · 택시 · 지하철", note: "현금 0원으로 결제 100% 가능 (트래블월렛/신용카드 등록, 200위안 초과 시 3% 수수료). 앱 내 DiDi 미니앱으로 택시 호출 & Metro QR로 지하철 탑승까지 한 번에 해결", links: [{ label: "Alipay App Store ↗", url: "https://apps.apple.com/kr/app/alipay-simplify-your-life/id333206289?uo=4" }] },
+  { name: "WeChat (위챗 · 微信)", cat: "예약 · 줄서기 · 번역", note: "헤메/스냅/식당 예약 소통 필수 (위챗 내 자동 번역 기능). 헌지우이치엔(#28) 등 인기 맛집 원격 웨이팅 QR 스캔은 위챗으로만 가능", links: [{ label: "WeChat App Store ↗", url: "https://apps.apple.com/kr/app/wechat/id414478124?uo=4" }] },
+  { name: "Amap (고덕지도 · 高德地图)", cat: "중국 네비/지도", note: "중국은 구글맵 위치가 어긋남! 영문판 지원, 이 웹사이트의 'Open in Amap' 또는 중국어 주소 복붙으로 길찾기·도보·택시 정확도 100%", links: [{ label: "AMap Global App Store ↗", url: "https://apps.apple.com/kr/app/amap-global/id461703208?uo=4" }] },
+  { name: "DiDi (디디추싱 · 滴滴出行)", cat: "택시 호출", note: "알리페이 안 미니앱으로도 가능하지만 영문 전용 DiDi 앱을 받아두면 카드 결제·목적지 복붙이 더 편함 (상하이 30분 이동 약 1만원 수준)", links: [{ label: "DiDi Rider App Store ↗", url: "https://apps.apple.com/kr/app/didi-rider-%ED%95%A9%EB%A6%AC%EC%A0%81%EC%9D%B8-%EA%B0%80%EA%B2%A9%EC%9D%98-%ED%83%9D%EC%8B%9C-%EC%9D%B4%EC%9A%A9/id1362398401?uo=4" }] },
+  { name: "Dianping (따종디엔핑 · 大众点评)", cat: "맛집 웨이팅 · 예약", note: "중국판 캐치테이블/망고플레이트. 미슐랭/인기 식당 실시간 웨이팅, 예약, 메뉴 사진 확인용", links: [{ label: "Dianping App Store ↗", url: "https://apps.apple.com/kr/app/%E5%A4%A7%E4%BC%97%E7%82%B9%E8%AF%84-%E5%90%83%E5%96%9D%E7%8E%A9%E4%B9%90%E6%8C%87%E5%8D%97/id351091731?uo=4" }] },
+  { name: "Papago (파파고) & Trip.com", cat: "번역 · 호텔/티켓", note: "메뉴판 카메라 번역은 파파고, 호텔·기차표·헤드스파/디즈니/전시 티켓은 트립닷컴(한국어·원화 결제)", links: [{ label: "Papago App Store ↗", url: "https://apps.apple.com/kr/app/%EB%84%A4%EC%9D%B4%EB%B2%84-%ED%8C%8C%ED%8C%8C%EA%B3%A0-ai-%ED%86%B5%EB%B2%88%EC%97%AD/id1147874819?uo=4" }, { label: "Trip.com App Store ↗", url: "https://apps.apple.com/kr/app/trip-com-%ED%8A%B8%EB%A6%BD%EB%8B%B7%EC%BB%B4-%EC%97%AC%ED%96%89-%ED%95%A0%EC%9D%B8-%EC%98%88%EC%95%BD/id681752345?uo=4" }] },
+  { name: "Meituan (메이투안 · 美团)", cat: "배달 · 지하철", note: "루나베리 망고·밀크티·야식 호텔 배달(배달비 0원~소액)은 메이투안, 지하철은 알리페이 QR로 간편 탑승", links: [{ label: "Meituan App Store ↗", url: "https://apps.apple.com/kr/app/meituan-%EB%8D%94-%EB%A7%9B%EC%9E%88%EA%B2%8C-%EB%8D%94-%EB%82%98%EC%9D%80-%EC%82%B6/id423084029?uo=4" }] }
 ];
 
 const BOOKING_DINING = [
@@ -1485,10 +1485,13 @@ function renderCandidates() {
           ${APPS_AND_VPN.map(
             (a) => `
             <div class="cand-card">
-              <div>
-                <div class="cand-title">${a.name}</div>
-                <div class="cand-sub">${a.cat}</div>
-                <div class="cand-note" style="margin-top:4px">${a.note}</div>
+              <div class="cand-body">
+                <div>
+                  <div class="cand-title">${a.name}</div>
+                  <div class="cand-sub">${a.cat}</div>
+                  <div class="cand-note" style="margin-top:4px">${a.note}</div>
+                </div>
+                ${a.links?.length ? `<div class="place-actions">${a.links.map((l) => `<a class="btn-sm primary" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("")}</div>` : ""}
               </div>
             </div>`
           ).join("")}

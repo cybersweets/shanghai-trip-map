@@ -21,9 +21,32 @@ let DATA = { hotels: [], places: [], homewares: [] };
 let map = null;
 let markersLayer = null;
 let activeCat = "all";
+let historyWhoFilter = "all";
 let searchQuery = "";
 let remoteIssues = [];
 let sharedNtfyItems = [];
+let detectedWho = "Elin";
+
+function whoBadge(who) {
+  const w = who === "Jen" ? "Jen" : "Elin";
+  return `<span class="who-pill ${w === "Jen" ? "jen" : "elin"}">${w === "Jen" ? "Jen 🇸🇬" : "Elin 🇰🇷"}</span>`;
+}
+
+async function detectUserByIP() {
+  try {
+    const res = await fetch("https://api.country.is/", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.country === "SG") detectedWho = "Jen";
+      else if (data?.country === "KR") detectedWho = "Elin";
+    }
+  } catch {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (tz.includes("Singapore")) detectedWho = "Jen";
+  }
+  const sel = document.getElementById("place-who-input");
+  if (sel) sel.value = detectedWho;
+}
 
 function haversineKm(lat1, lng1, lat2, lng2) {
   const R = 6371;
@@ -431,7 +454,7 @@ function renderRoute() {
               <div class="stop-left">
                 <span class="num-badge" style="background:${CAT_COLORS[x.cat] || "#1D1D1F"}">+</span>
                 <div class="stop-info">
-                  <div class="stop-name">${x.name || x.titleGuess || "New Spot"}</div>
+                  <div class="stop-name">${whoBadge(x.addedBy)} ${x.name || x.titleGuess || "New Spot"}</div>
                   ${x.note ? `<div class="stop-note">${x.note}</div>` : ""}
                 </div>
               </div>
@@ -453,9 +476,9 @@ function renderHistory() {
   [...sharedNtfyItems, ...localItems].forEach((x) => {
     if (x && x.url && !byUrl.has(x.url)) byUrl.set(x.url, x);
   });
-  const all = Array.from(byUrl.values()).sort(
-    (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
-  );
+  const all = Array.from(byUrl.values())
+    .filter((x) => historyWhoFilter === "all" || (x.addedBy || "Elin") === historyWhoFilter)
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
   if (!all.length) {
     el.innerHTML = `<div class="muted">No upload history yet.</div>`;
@@ -504,6 +527,7 @@ function renderHistory() {
             <div class="stop-row">
               <div class="stop-left">
                 <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform || "Link"}</span>
+                ${whoBadge(item.addedBy)}
                 <div class="stop-info">
                   <div class="stop-name">${item.name || item.titleGuess || "Saved Link"} <span class="muted-sm">${timeStr ? "· " + timeStr : ""}</span></div>
                   <div class="stop-meta">${CAT_LABELS[item.cat] || item.cat || ""} · ${isMapped ? "Mapped" : "Live"}</div>
@@ -671,6 +695,7 @@ async function autoSyncLocalToServer() {
   if (!pending.length) return;
   let synced = 0;
   for (const item of pending) {
+    if (!item.addedBy) item.addedBy = detectedWho;
     const ok = await publishToSharedInbox(item);
     if (ok) {
       synced++;
@@ -703,6 +728,7 @@ function renderInbox() {
       <div class="inbox-item">
         <div>
           <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform}</span>
+          ${whoBadge(item.addedBy)}
           <strong style="margin-left:6px">${item.name || item.titleGuess || "Shared Link"}</strong>
           <span class="muted-sm"> · ${CAT_LABELS[item.cat] || item.cat} (Shared Live)</span>
           <div class="preview-url"><a href="${item.url}" target="_blank" rel="noopener">${item.url}</a></div>
@@ -885,6 +911,7 @@ function setupEvents() {
       name: document.getElementById("place-name-input").value.trim(),
       cat: document.getElementById("place-cat-input").value,
       note: document.getElementById("place-note-input").value.trim(),
+      addedBy: document.getElementById("place-who-input")?.value || detectedWho,
       createdAt: new Date().toISOString()
     };
     const items = getLocalInbox();
@@ -899,6 +926,15 @@ function setupEvents() {
     }
     e.target.reset();
     document.getElementById("parsed-preview").classList.add("hidden");
+  });
+
+  document.querySelectorAll("#history-filter-pills .pill").forEach((p) => {
+    p.addEventListener("click", () => {
+      document.querySelectorAll("#history-filter-pills .pill").forEach((x) => x.classList.remove("active"));
+      p.classList.add("active");
+      historyWhoFilter = p.dataset.who;
+      renderHistory();
+    });
   });
 
   document.getElementById("btn-refresh-inbox").addEventListener("click", async () => {
@@ -971,7 +1007,7 @@ async function boot() {
   renderHistory();
   renderInbox();
   setupEvents();
-  fetchRemoteIssues().then(() => autoSyncLocalToServer());
+  detectUserByIP().then(() => fetchRemoteIssues().then(() => autoSyncLocalToServer()));
 }
 
 boot();

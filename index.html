@@ -80,7 +80,12 @@
     <section id="tab-history" class="tab-panel">
       <div class="route-intro">
         <h2>Upload History</h2>
-        <p class="muted">Timeline of all links uploaded to the shared trip inbox by date.</p>
+        <p class="muted">Timeline of all links uploaded to the shared trip inbox by date &amp; person.</p>
+      </div>
+      <div class="filter-pills" id="history-filter-pills" style="margin-bottom:12px">
+        <button class="pill active" data-who="all">All</button>
+        <button class="pill" data-who="Elin">Elin 🇰🇷</button>
+        <button class="pill" data-who="Jen">Jen 🇸🇬</button>
       </div>
       <div id="history-container" class="route-list"></div>
     </section>
@@ -122,10 +127,19 @@
             </label>
           </div>
 
-          <label class="field">
-            <span>Note (optional)</span>
-            <input type="text" id="place-note-input" placeholder="e.g. Must try crab noodles, near Xintiandi" />
-          </label>
+          <div class="form-row">
+            <label class="field">
+              <span>Note (optional)</span>
+              <input type="text" id="place-note-input" placeholder="e.g. Must try crab noodles, near Xintiandi" />
+            </label>
+            <label class="field">
+              <span>Added By (Auto by IP)</span>
+              <select id="place-who-input">
+                <option value="Elin">Elin 🇰🇷 (Korea)</option>
+                <option value="Jen">Jen 🇸🇬 (Singapore)</option>
+              </select>
+            </label>
+          </div>
 
           <div class="form-actions">
             <button type="submit" class="btn-primary">Save &amp; Share (No Login)</button>

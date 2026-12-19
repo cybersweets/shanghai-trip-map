@@ -524,6 +524,26 @@ async function publishToSharedInbox(item) {
   }
 }
 
+async function autoSyncLocalToServer() {
+  const localItems = getLocalInbox();
+  if (!localItems.length) return;
+  const seenUrls = new Set(sharedNtfyItems.map((x) => x.url));
+  const pending = localItems.filter((x) => !seenUrls.has(x.url));
+  if (!pending.length) return;
+  let synced = 0;
+  for (const item of pending) {
+    const ok = await publishToSharedInbox(item);
+    if (ok) {
+      sharedNtfyItems.unshift(item);
+      synced++;
+    }
+  }
+  if (synced > 0) {
+    renderInbox();
+    showToast(`Auto-synced ${synced} saved link(s)!`);
+  }
+}
+
 function renderInbox() {
   const localItems = getLocalInbox();
   const seenUrls = new Set(sharedNtfyItems.map((x) => x.url));
@@ -813,8 +833,8 @@ async function boot() {
   renderRoute();
   renderPhotos();
   renderInbox();
-  fetchRemoteIssues();
   setupEvents();
+  fetchRemoteIssues().then(() => autoSyncLocalToServer());
 }
 
 boot();

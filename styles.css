@@ -570,15 +570,35 @@ body {
   border: 2px solid #FFFFFF;
 }
 .lf-pin.overlap { border: 2.5px solid var(--yellow); width: 26px; height: 26px; }
+.lf-hotel-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+}
 .lf-hotel {
   background: #1D1D1F;
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   border: 2px solid #FFFFFF;
   white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.lf-hotel-stem {
+  width: 2px;
+  height: 7px;
+  background: #1D1D1F;
+}
+.lf-hotel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1D1D1F;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 @media (max-width: 780px) {

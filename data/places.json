@@ -4,10 +4,10 @@
       "id": "H1",
       "name": "IntercityHotel Lujiazui Riverside Center",
       "dates": "Dec 25 – Dec 29",
-      "lat": 31.2285,
-      "lng": 121.506,
+      "lat": 31.2428,
+      "lng": 121.5085,
       "zhName": "城际酒店(上海陆家嘴滨江中心店)",
-      "zhAddress": "上海市浦东新区浦东南路1055号中企国际金融中心C座",
+      "zhAddress": "上海市浦东新区浦东南路/滨江大道中企国际金融中心C座",
       "area": "Lujiazui · Pudong"
     },
     {
@@ -15,7 +15,7 @@
       "name": "Hyatt Centric Zhongshan Park",
       "dates": "Dec 29 – Jan 1",
       "lat": 31.2194,
-      "lng": 121.4192,
+      "lng": 121.4182,
       "zhName": "上海中山公园凯悦尚萃酒店",
       "zhAddress": "上海市长宁区定西路1555号",
       "area": "Zhongshan Park · Changning"

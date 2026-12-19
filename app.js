@@ -136,6 +136,7 @@ function renderHotels() {
         <div class="hotel-actions">
           <button class="btn-sm primary" onclick="copyHotel('${h.id}')">Copy CN</button>
           <button class="btn-sm" onclick="taxiHotel('${h.id}')">Taxi Card</button>
+          <button class="btn-sm" onclick="focusHotel('${h.id}')">Pin on Map</button>
         </div>
       </div>`
     )
@@ -149,6 +150,12 @@ window.copyHotel = (id) => {
 window.taxiHotel = (id) => {
   const h = DATA.hotels.find((x) => x.id === id);
   if (h) openTaxiModal(h);
+};
+window.focusHotel = (id) => {
+  const h = DATA.hotels.find((x) => x.id === id);
+  if (!h || !map) return;
+  document.querySelector('.seg-btn[data-tab="explore"]').click();
+  map.setView([h.lat, h.lng], 16, { animate: true });
 };
 window.copyPlace = (id) => {
   const p = DATA.places.find((x) => x.id === id);
@@ -194,9 +201,9 @@ function renderMapMarkers(list) {
   DATA.hotels.forEach((h) => {
     const icon = L.divIcon({
       className: "",
-      html: `<div class="lf-hotel">${h.id} · ${h.id === "H1" ? "Intercity (12/25–29)" : "Hyatt Centric (12/29–1/1)"}</div>`,
-      iconSize: [140, 24],
-      iconAnchor: [70, 12]
+      html: `<div class="lf-hotel-wrap"><div class="lf-hotel">${h.id} · ${h.id === "H1" ? "Intercity (12/25–29)" : "Hyatt Centric (12/29–1/1)"}</div><div class="lf-hotel-stem"></div><div class="lf-hotel-dot"></div></div>`,
+      iconSize: [0, 0],
+      iconAnchor: [0, 5]
     });
     L.marker([h.lat, h.lng], { icon, zIndexOffset: 500 })
       .bindPopup(

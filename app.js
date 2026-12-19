@@ -8,14 +8,18 @@ const CAT_COLORS = {
   shop: "#FF2D55",
   sight: "#007AFF",
   food: "#FF9500",
-  cafe: "#AF52DE"
+  cafe: "#AF52DE",
+  tea: "#10B981",
+  bar: "#5856D6"
 };
 
 const CAT_LABELS = {
   shop: "Shops & Fragrance",
   sight: "Landmarks & Art",
   food: "Restaurants",
-  cafe: "Cafés & Bars"
+  cafe: "Cafés (Sit-down)",
+  tea: "Milk Tea (Takeout)",
+  bar: "Bars"
 };
 
 let DATA = { hotels: [], places: [], homewares: [] };
@@ -715,7 +719,9 @@ function renderPhotos() {
     { key: "shop", title: "Fragrance & Boutiques" },
     { key: "sight", title: "Landmarks & Art" },
     { key: "food", title: "Restaurants" },
-    { key: "cafe", title: "Cafés & Bars" }
+    { key: "cafe", title: "Cafés (Sit-down)" },
+    { key: "tea", title: "Milk Tea (Takeout)" },
+    { key: "bar", title: "Bars" }
   ];
   let html = groups
     .map((g) => {

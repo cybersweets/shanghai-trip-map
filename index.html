@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Shanghai — Dec 25 – Jan 1</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <header class="topbar">
@@ -113,16 +113,19 @@
           </label>
 
           <div class="form-actions">
-            <button type="submit" class="btn-primary">Save to Mobile Inbox</button>
-            <button type="button" id="btn-submit-gh" class="btn-secondary">Send to Antigravity (GitHub)</button>
+            <button type="submit" class="btn-primary">Save &amp; Share (No Login)</button>
+            <button type="button" id="btn-submit-gh" class="btn-secondary">GitHub Backup</button>
           </div>
         </form>
       </div>
 
       <div class="inbox-section">
         <div class="inbox-hdr">
-          <h3>Queued Links (Local &amp; Shared)</h3>
-          <button id="btn-copy-all-inbox" class="btn-ghost">Copy All for Antigravity</button>
+          <h3>Shared Links (Live · Anyone Can View)</h3>
+          <div style="display:flex;gap:6px">
+            <button id="btn-refresh-inbox" class="btn-ghost">Refresh</button>
+            <button id="btn-copy-all-inbox" class="btn-ghost">Copy All</button>
+          </div>
         </div>
         <div id="inbox-list" class="inbox-list"></div>
       </div>
@@ -151,6 +154,6 @@
   <div id="toast" class="toast hidden">Copied!</div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

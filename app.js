@@ -1,6 +1,7 @@
 const REPO_OWNER = "cybersweets";
 const REPO_NAME = "shanghai-trip-map";
 const INBOX_STORAGE_KEY = "shanghai_trip_mobile_inbox_v1";
+const NTFY_TOPIC = "shanghai_trip_inbox_cybersweets_2026";
 
 const CAT_COLORS = {
   shop: "#FF2D55",
@@ -22,6 +23,7 @@ let markersLayer = null;
 let activeCat = "all";
 let searchQuery = "";
 let remoteIssues = [];
+let sharedNtfyItems = [];
 
 function haversineKm(lat1, lng1, lat2, lng2) {
   const R = 6371;
@@ -483,17 +485,50 @@ function saveLocalInbox(items) {
 
 async function fetchRemoteIssues() {
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?state=open&per_page=30`);
-    if (res.ok) {
-      remoteIssues = await res.json();
-      renderInbox();
+    const [ghRes, ntfyRes] = await Promise.all([
+      fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?state=open&per_page=30`),
+      fetch(`https://ntfy.sh/${NTFY_TOPIC}/json?poll=1&since=all`)
+    ]);
+    if (ghRes.ok) {
+      remoteIssues = await ghRes.json();
     }
+    if (ntfyRes.ok) {
+      const raw = await ntfyRes.text();
+      const parsed = [];
+      for (const line of raw.trim().split("\n")) {
+        if (!line) continue;
+        try {
+          const evt = JSON.parse(line);
+          if (evt.event === "message" && evt.message) {
+            const item = JSON.parse(evt.message);
+            if (item && item.url) parsed.push(item);
+          }
+        } catch {}
+      }
+      sharedNtfyItems = parsed.reverse();
+    }
+    renderInbox();
   } catch {}
+}
+
+async function publishToSharedInbox(item) {
+  try {
+    const res = await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(item)
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 function renderInbox() {
   const localItems = getLocalInbox();
-  const total = localItems.length + remoteIssues.length;
+  const seenUrls = new Set(sharedNtfyItems.map((x) => x.url));
+  const uniqueLocal = localItems.filter((x) => !seenUrls.has(x.url));
+  const total = sharedNtfyItems.length + uniqueLocal.length + remoteIssues.length;
   const badge = document.getElementById("inbox-badge");
   if (total > 0) {
     badge.textContent = total;
@@ -505,18 +540,31 @@ function renderInbox() {
   const listEl = document.getElementById("inbox-list");
   const cards = [];
 
-  localItems.forEach((item, idx) => {
+  sharedNtfyItems.forEach((item) => {
+    cards.push(`
+      <div class="inbox-item">
+        <div>
+          <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform}</span>
+          <strong style="margin-left:6px">${item.name || item.titleGuess || "Shared Link"}</strong>
+          <span class="muted-sm"> · ${CAT_LABELS[item.cat] || item.cat} (Shared Live)</span>
+          <div class="preview-url"><a href="${item.url}" target="_blank" rel="noopener">${item.url}</a></div>
+          ${item.note ? `<div class="muted-sm">${item.note}</div>` : ""}
+        </div>
+        <a class="btn-sm" href="${item.url}" target="_blank" rel="noopener">Open ↗</a>
+      </div>`);
+  });
+
+  uniqueLocal.forEach((item, idx) => {
     cards.push(`
       <div class="inbox-item">
         <div>
           <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform}</span>
           <strong style="margin-left:6px">${item.name || item.titleGuess || "Saved Link"}</strong>
-          <span class="muted-sm"> · ${CAT_LABELS[item.cat] || item.cat} (Saved on this device)</span>
+          <span class="muted-sm"> · ${CAT_LABELS[item.cat] || item.cat} (Local)</span>
           <div class="preview-url"><a href="${item.url}" target="_blank" rel="noopener">${item.url}</a></div>
           ${item.note ? `<div class="muted-sm">${item.note}</div>` : ""}
         </div>
         <div class="place-actions">
-          <button class="btn-sm" onclick="openGhIssueForLocal(${idx})">Send to GitHub</button>
           <button class="btn-sm" onclick="removeLocalInbox(${idx})">Delete</button>
         </div>
       </div>`);
@@ -526,7 +574,7 @@ function renderInbox() {
     cards.push(`
       <div class="inbox-item">
         <div>
-          <span class="plat-pill">Shared Queue</span>
+          <span class="plat-pill">GitHub Queue</span>
           <strong style="margin-left:6px">${iss.title}</strong>
           <div class="muted-sm">${(iss.body || "").slice(0, 140)}</div>
         </div>
@@ -536,7 +584,7 @@ function renderInbox() {
 
   listEl.innerHTML = cards.length
     ? cards.join("")
-    : `<div class="muted">No queued links yet. Paste an Instagram or Xiaohongshu link above!</div>`;
+    : `<div class="muted">No shared links yet. Paste an Instagram or Xiaohongshu link above!</div>`;
 }
 
 window.removeLocalInbox = (idx) => {
@@ -638,7 +686,7 @@ function setupEvents() {
     }, 450);
   });
 
-  document.getElementById("add-link-form").addEventListener("submit", (e) => {
+  document.getElementById("add-link-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const raw = document.getElementById("raw-link-input").value;
     const parsed = parseSocialInput(raw);
@@ -658,9 +706,21 @@ function setupEvents() {
     const items = getLocalInbox();
     items.unshift(item);
     saveLocalInbox(items);
+    const ok = await publishToSharedInbox(item);
+    if (ok) {
+      sharedNtfyItems.unshift(item);
+      renderInbox();
+      showToast("Saved & Shared Live!");
+    } else {
+      showToast("Saved locally (offline)");
+    }
     e.target.reset();
     document.getElementById("parsed-preview").classList.add("hidden");
-    showToast("Saved to Mobile Inbox!");
+  });
+
+  document.getElementById("btn-refresh-inbox").addEventListener("click", async () => {
+    await fetchRemoteIssues();
+    showToast("Refreshed shared links!");
   });
 
   document.getElementById("btn-submit-gh").addEventListener("click", () => {

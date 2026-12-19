@@ -291,7 +291,7 @@ function renderDirectory(list) {
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
       return `
       <div class="place-card ${p.overlap ? "overlap" : ""}" data-place-id="${p.id}">
-        <div class="place-thumb">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" />` : `<div class="thumb-tea">${p.zhName.split("(")[0]}<br><span style="font-size:9px;opacity:0.7">Milk Tea</span></div>`}</div>
+        <div class="place-thumb">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" />` : `<div class="thumb-tea">${p.zhName.split("(")[0]}<br><span style="font-size:9px;opacity:0.7">${p.cat === "shop" ? "Fashion" : "Milk Tea"}</span></div>`}</div>
         <div class="place-body">
           <div>
             <div class="place-head">
@@ -1388,6 +1388,25 @@ const BOOKING_DINING = [
   { pid: 40, method: "인스타 @shang_hai_spa DM 또는 트립닷컴·와그·NOL", note: "H1 근처 1:1 프라이빗 헤드스파 · 저녁 마지막 타임 예약" }
 ];
 
+const CLOTHES_SHOPS = [
+  { pid: 58, tier: "가성비 · 2~6만원대", note: "100~300위안 · 중국판 브랜디멜빌, 3층 규모 Y2K·캐주얼·액세서리 성지" },
+  { pid: 59, tier: "가성비 · 3~8만원대", note: "150~400위안 · 안푸루 핫플 원사이즈 하이틴 캐주얼" },
+  { pid: 60, tier: "중저가 · 3~15만원대", note: "티셔츠 5~10만원대, 소품 수만원대 · H2(중산공원) 바로 옆 위위안루 서브컬처 편집숍" },
+  { pid: 61, tier: "중가 · 7~40만원대", note: "티셔츠 7~15만원대, 아우터 20~40만원대 · 상하이 1세대 스트리트·스니커즈 편집숍 & 카페" },
+  { pid: 62, tier: "중고가 · 6~30만원대", note: "상의 300~600위안, 아우터/팬츠 600~1,500위안 · 세련된 로컬 컨템포러리" },
+  { pid: 17, tier: "중가 · 10~35만원대", note: "MASONPRINCE 화이하이루 플래그십 · 유니크한 스트릿웨어" },
+  { pid: 18, tier: "중가 · 10~50만원대", note: "TX 화이하이 · LOOKNOW — MZ 트렌드 브랜드 총집합 큐레이션 몰" },
+  { pid: 63, tier: "중가 · 10~50만원대", note: "LOOKNOW PARK · 샹양공원 통창 뷰 1~3층, 의류+젤리캣/소품+카페" },
+  { pid: 11, tier: "중가 · 10~40만원대", note: "RENATHING · 스촨중루 감각적 로컬 쇼룸" },
+  { pid: 15, tier: "중고가 · 15~50만원대", note: "Short Sentence · 안푸루 니트·데님 인기 브랜드" },
+  { pid: 64, tier: "중고가 · 15~60만원대", note: "XC273 · 징안구 미니멀 디자이너 편집숍 (매장 내 연못 포토존)" },
+  { pid: 8, tier: "중고가 · 15~60만원대", note: "Maison Dongliang · 푸민루 디자이너 의류 & 홈 편집숍" },
+  { pid: 12, tier: "중고가 · 15~70만원대", note: "LABELHOOD HOUSE ★ · 쥐루루 중국 인디 디자이너 대표 편집숍" },
+  { pid: 65, tier: "고가 · 10~60만원대+", note: "티 500~800위안, 아우터 1,000~3,000위안+ · 곰인형 탈부착 시그니처 스트리트" },
+  { pid: 13, tier: "디자이너 · 30~120만원대", note: "SHUSHU/TONG · JC Plaza 걸리시·하이엔드 디자이너 플래그십" },
+  { pid: 9, tier: "하이엔드 · 50~200만원대+", note: "LEMAIRE · 우캉루 플래그십 부티크" }
+];
+
 window.quickReserveCandidate = (title, cat, note) => {
   document.querySelector('.seg-btn[data-tab="reservations"]').click();
   document.getElementById("res-title").value = title;
@@ -1542,6 +1561,40 @@ function renderCandidates() {
                   <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
                   <button class="btn-sm" onclick="quickReserveCandidate('#${p.id} ${p.name.replace(/'/g, "")}', '${resCat}', '${b.method}')">+ Reserve</button>
                   ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
+                </div>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`);
+  }
+
+  if (candFilter === "all" || candFilter === "clothes") {
+    sections.push(`
+      <div class="day-card">
+        <div class="day-hdr">
+          <div class="day-title">Clothes Shopping &amp; Price Ranges (옷 쇼핑 추천 · 가격대별)</div>
+          <span class="day-hotel">2만원대 가성비 → 하이엔드</span>
+        </div>
+        <div class="cand-grid">
+          ${CLOTHES_SHOPS.map((c) => {
+            const p = DATA.places.find((x) => x.id === c.pid);
+            if (!p) return "";
+            return `
+            <div class="cand-card">
+              ${p.img ? `<div class="cand-thumb"><img src="${p.img}" alt="${p.name}" loading="lazy" /></div>` : ""}
+              <div class="cand-body">
+                <div>
+                  <div class="cand-top">
+                    <div class="cand-title">#${p.id} ${p.name} (${p.zhName})</div>
+                    <span class="repeat-pill">${c.tier}</span>
+                  </div>
+                  <div class="cand-sub">${p.area} · ${p.zhAddress}</div>
+                  <div class="cand-note" style="margin-top:4px">${c.note}</div>
+                </div>
+                <div class="place-actions">
+                  <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+                  <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi</button>
                 </div>
               </div>
             </div>`;

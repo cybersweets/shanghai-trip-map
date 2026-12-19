@@ -1478,6 +1478,21 @@ function renderCandidates() {
     sections.push(`
       <div class="day-card">
         <div class="day-hdr">
+          <div class="day-title">중국 입국 심사 &amp; 알리페이 출국 전 필수 세팅</div>
+          <span class="day-hotel">D-Day 전 한국에서 완료</span>
+        </div>
+        <div class="tip-box" style="margin-bottom:0">
+          <b>1. 무비자 &amp; 온라인 전자입국신고서 (출국 1~3일 전 작성 → QR 캡처):</b><br>
+          • 한국 일반 여권 <b>30일 무비자</b> (여권 잔여 유효기간 6개월 이상 권장, 귀국 항공권·H1/H2 호텔 바우처 캡처)<br>
+          • <b>전자입국신고서(Arrival Card)</b>: <b>알리페이 또는 위챗 검색창</b>에 <code>12367</code> 또는 <code>NIA</code> 검색 → 한국어 선택 후 여권·항공편·H1 주소 입력 → <b>발급된 QR코드 캡처</b> (공항 심사대 바로 통과)<br><br>
+          <b>2. 알리페이(Alipay) 출국 전 반드시 해야 할 3가지:</b><br>
+          • <b>① 여권 실명인증</b>: <code>Me → 톱니바퀴 → Account and Security → Identity Info</code>에서 여권 스캔+얼굴 인증 <i>(현지에서 하면 오류 잦음!)</i><br>
+          • <b>② 카드 등록</b>: <code>Bank Cards</code>에 트래블로그/트래블월렛/해외겸용 카드 등록 (200위안 이하 수수료 면제, 초과 시 3%)<br>
+          • <b>③ 상하이 교통카드 활성화</b>: 메인 <code>Transport(出行)</code> → 도시 <b>Shanghai</b> 선택 → <code>Metro / Bus</code> → <code>Agree and obtain card</code>로 QR 생성 확인! (타고 내릴 때 <b>같은 QR</b> 스캔)
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-hdr">
           <div class="day-title">Essential Shanghai Apps &amp; VPN / eSIM</div>
           <span class="day-hotel">Install Before Departure</span>
         </div>

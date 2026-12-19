@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Shanghai — Dec 25 – Jan 1</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <script>
+    document.write('<link rel="stylesheet" href="styles.css?t=' + Date.now() + '" />');
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -18,6 +23,7 @@
         <button class="seg-btn active" data-tab="explore">Map &amp; List</button>
         <button class="seg-btn" data-tab="route">Route</button>
         <button class="seg-btn" data-tab="photos">Photos</button>
+        <button class="seg-btn" data-tab="history">History</button>
         <button class="seg-btn" data-tab="inbox">Add Link <span id="inbox-badge" class="badge hidden">0</span></button>
       </nav>
     </div>
@@ -70,7 +76,16 @@
       <div id="photos-container"></div>
     </section>
 
-    <!-- TAB 3: ADD LINK (INSTAGRAM / XIAOHONGSHU) -->
+    <!-- TAB 4: HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="route-intro">
+        <h2>Upload History</h2>
+        <p class="muted">Timeline of all links uploaded to the shared trip inbox by date.</p>
+      </div>
+      <div id="history-container" class="route-list"></div>
+    </section>
+
+    <!-- TAB 5: ADD LINK (INSTAGRAM / XIAOHONGSHU) -->
     <section id="tab-inbox" class="tab-panel">
       <div class="inbox-card">
         <h2>Add Place from Instagram or Xiaohongshu</h2>
@@ -155,6 +170,10 @@
   <div id="toast" class="toast hidden">Copied!</div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=10"></script>
+  <script>
+    var s = document.createElement("script");
+    s.src = "app.js?t=" + Date.now();
+    document.body.appendChild(s);
+  </script>
 </body>
 </html>

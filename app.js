@@ -444,6 +444,89 @@ function renderRoute() {
   }
 }
 
+function renderHistory() {
+  const el = document.getElementById("history-container");
+  if (!el) return;
+
+  const localItems = getLocalInbox();
+  const byUrl = new Map();
+  [...sharedNtfyItems, ...localItems].forEach((x) => {
+    if (x && x.url && !byUrl.has(x.url)) byUrl.set(x.url, x);
+  });
+  const all = Array.from(byUrl.values()).sort(
+    (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+  );
+
+  if (!all.length) {
+    el.innerHTML = `<div class="muted">No upload history yet.</div>`;
+    return;
+  }
+
+  const mappedUrls = new Set(
+    DATA.places
+      .map((p) => (p.ig || "").split("?")[0])
+      .filter(Boolean)
+      .concat([
+        "https://www.instagram.com/reel/DgMtJx8RFic/",
+        "https://www.instagram.com/reel/Dg07FweyYuI/",
+        "https://www.instagram.com/reel/DgFNvBERHUv/",
+        "https://www.instagram.com/reel/Dgcm-jESwAI/",
+        "https://www.instagram.com/reel/DgH46nygN9k/",
+        "https://www.instagram.com/reel/DgUvDDEMRyH/",
+        "https://www.instagram.com/reel/Dg1xVSpOe7T/",
+        "https://www.instagram.com/reel/Dg2I29KzuXq/",
+        "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de"
+      ])
+  );
+
+  const groups = new Map();
+  all.forEach((item) => {
+    const dt = item.createdAt ? new Date(item.createdAt) : null;
+    const dateKey =
+      dt && !isNaN(dt)
+        ? dt.toLocaleDateString("en-CA") // YYYY-MM-DD in local timezone
+        : "Unknown Date";
+    if (!groups.has(dateKey)) groups.set(dateKey, []);
+    groups.get(dateKey).push(item);
+  });
+
+  el.innerHTML = Array.from(groups.entries())
+    .map(([dateKey, items]) => {
+      const rows = items
+        .map((item) => {
+          const dt = item.createdAt ? new Date(item.createdAt) : null;
+          const timeStr =
+            dt && !isNaN(dt)
+              ? dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              : "";
+          const isMapped = mappedUrls.has((item.url || "").split("?")[0]);
+          return `
+            <div class="stop-row">
+              <div class="stop-left">
+                <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform || "Link"}</span>
+                <div class="stop-info">
+                  <div class="stop-name">${item.name || item.titleGuess || "Saved Link"} <span class="muted-sm">${timeStr ? "· " + timeStr : ""}</span></div>
+                  <div class="stop-meta">${CAT_LABELS[item.cat] || item.cat || ""} · ${isMapped ? "Mapped" : "Live"}</div>
+                  ${item.note ? `<div class="stop-note">${item.note}</div>` : ""}
+                </div>
+              </div>
+              <a class="btn-sm" href="${item.url}" target="_blank" rel="noopener">Open ↗</a>
+            </div>`;
+        })
+        .join("");
+
+      return `
+        <div class="day-card">
+          <div class="day-hdr">
+            <div class="day-title">${dateKey}</div>
+            <span class="day-hotel">${items.length} link${items.length > 1 ? "s" : ""}</span>
+          </div>
+          <div class="day-stops">${rows}</div>
+        </div>`;
+    })
+    .join("");
+}
+
 function renderPhotos() {
   const groups = [
     { key: "shop", title: "Fragrance & Boutiques" },
@@ -556,6 +639,7 @@ async function fetchRemoteIssues() {
     sharedNtfyItems = items;
     renderInbox();
     renderRoute();
+    renderHistory();
   } catch {}
 }
 
@@ -671,6 +755,7 @@ function renderInbox() {
   listEl.innerHTML = cards.length
     ? cards.join("")
     : `<div class="muted">No shared links yet. Paste an Instagram or Xiaohongshu link above!</div>`;
+  if (typeof renderHistory === "function") renderHistory();
 }
 
 window.removeLocalInbox = (idx) => {
@@ -874,7 +959,7 @@ function setupEvents() {
 }
 
 async function boot() {
-  const res = await fetch("data/places.json");
+  const res = await fetch(`data/places.json?t=${Date.now()}`, { cache: "no-store" });
   DATA = await res.json();
   renderHotels();
   initMap();
@@ -883,6 +968,7 @@ async function boot() {
   renderDirectory(list);
   renderRoute();
   renderPhotos();
+  renderHistory();
   renderInbox();
   setupEvents();
   fetchRemoteIssues().then(() => autoSyncLocalToServer());

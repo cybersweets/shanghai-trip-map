@@ -52,7 +52,9 @@ const GUIDE_SUMMARIES = {
   "https://www.instagram.com/reel/DgUvDDEMRyH/": { pid: 23, label: "Crab Roe Cup Noodles · Convenience Shopping" },
   "https://www.instagram.com/reel/Dg1xVSpOe7T/": { pid: 26, label: "Food Roundup · Feidachu / Yaya's / Diandoude" },
   "https://www.instagram.com/reel/Dg2I29KzuXq/": { pid: 46, label: "No-Wait Tips · Hongkuijia / Renheguan / Sijiminfu" },
-  "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de": { pid: 24, label: "Notion Master Guide · Shanghai Food & Amap" }
+  "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de": { pid: 24, label: "Notion Master Guide · Shanghai Food & Amap" },
+  "http://xhslink.com/o/40S8BADJaJQ": { pid: 25, label: "#25 Hu Gong Guan · The Bund (E·J Both Picked!)" },
+  "https://m.dianping.com/shopinfo/G6cfiFJXUPx61kTL": { pid: 55, label: "Dianping Bar/Café Spot (Huaihai / Julu)" }
 };
 
 function resolveLinkSummary(url) {
@@ -322,8 +324,10 @@ const RECOMMENDED_ROUTE = [
     stops: [
       { id: 40, note: "Morning · 1:1 Private Head Spa (near H1)" },
       { id: 20, note: "Power Station of Art" },
-      { id: 25, note: "Lunch · Hu Gong Guan (The Bund)" },
+      { id: 25, note: "Lunch (E·J Both!) · Hu Gong Guan (The Bund)" },
       { id: 35, note: "Post-Lunch Milk Tea · CHAGEE 霸王茶姬 (차지)" },
+      { id: 48, note: "Afternoon Snack · Xiandelai Pork Chop Rice Cake" },
+      { id: 53, note: "Or Crab Roe Option · Chenglonghang Crab King" },
       { id: 28, note: "Dinner (Together) · Lamb skewers (헌지우이치엔 양꼬치)" },
       { id: 30, note: "Night View · Condé Terrace (North Bund)" }
     ]
@@ -336,54 +340,58 @@ const RECOMMENDED_ROUTE = [
       { id: 45, note: "Breakfast · Crispy Jianbing (07:30–15:30)" },
       { id: 3, note: "Morning Café & Fragrance · LE LABO" },
       { id: 6, note: "Floral & homeware" },
-      { id: 41, note: "Lunch · Coucou Hotpot (초우초우 훠궈)" },
+      { id: 41, note: "Lunch · Coucou Hotpot (or #49 Weixiangzhai Noodles)" },
       { id: 36, note: "Post-Lunch Milk Tea · Ah Ma Handmade 阿嬷手作 (아마수작)" },
       { id: 18, note: "Curated mall" },
       { id: 17, note: "Streetwear flagship" },
       { id: 16, note: "Leather bags" },
+      { id: 49, note: "Snack · Weixiangzhai Sesame Noodles" },
       { id: 46, note: "Dinner · Hongkuijia Garlic Crayfish (마늘롱샤)" }
     ]
   },
   {
     day: "Day 4 · Dec 28",
-    title: "Jing'an Heritage & Peking Duck",
+    title: "Jing'an Heritage, Michelin & Bund Duck",
     hotel: "H1 · Intercity Lujiazui",
     stops: [
       { id: 10, note: "Historic villa" },
       { id: 7, note: "Morning Café · Prada Rong Zhai" },
-      { id: 22, note: "Lunch · Ortensia Michelin 1-star (or #43 Hongdingyan)" },
+      { id: 22, note: "Lunch · Ortensia Michelin 1-star" },
       { id: 37, note: "Post-Lunch Milk Tea · Molly Tea 茉莉奶白 (모리나이바이)" },
       { id: 2, note: "Jing'an Kerry fragrance" },
       { id: 13, note: "JC Plaza flagship" },
       { id: 14, note: "Department store" },
-      { id: 43, note: "Dinner · Hongdingyan Dining Show (or #29 EDITION)" }
+      { id: 50, note: "Dinner · Sheng Yong Xing Michelin Peking Duck (or #43)" }
     ]
   },
   {
     day: "Day 5 · Dec 29",
-    title: "Move to H2 + Julu & Fumin Rd",
+    title: "Move to H2 + Julu Rd Bistros & Bars",
     hotel: "H1 → H2 · Hyatt Centric (8.1 km · 약 9,000원)",
     stops: [
-      { id: 27, note: "Lunch · Terrace bistro" },
+      { id: 27, note: "Lunch · HOXA Terrace bistro" },
       { id: 34, note: "Post-Lunch Café · ICCF Garden" },
-      { id: 12, note: "Indie designer select" },
+      { id: 12, note: "Indie designer select (Julu Rd)" },
       { id: 8, note: "Fashion & home" },
-      { id: 38, note: "Post-Dinner Milk Tea · CHAGEE 霸王茶姬 (near H2)" }
+      { id: 54, note: "Dinner · Banzui Shanlan Bistro (Julu Rd)" },
+      { id: 55, note: "Night Bar · Crane by the Reeds (or #56 Bar Minus)" },
+      { id: 38, note: "Late Milk Tea · CHAGEE 霸王茶姬 (near H2)" }
     ]
   },
   {
     day: "Day 6 · Dec 30",
-    title: "French Concession Fragrance & Fashion",
+    title: "French Concession, Fu 1088 & Charlie Town",
     hotel: "H2 · Hyatt Centric (5–10 min taxi)",
     stops: [
       { id: 15, note: "Anfu Rd knitwear" },
       { id: 5, note: "Hunan Rd woody fragrance" },
-      { id: 34, note: "Afternoon Café Break · ICCF Garden" },
+      { id: 51, note: "Afternoon Milk Tea · Charlie Town" },
       { id: 9, note: "Wukang Rd flagship" },
       { id: 4, note: "Souvenir perfume" },
       { id: 1, note: "Taiyuan Rd niche fragrance" },
       { id: 21, note: "Vintage furnishings" },
-      { id: 38, note: "Post-Dinner Milk Tea · CHAGEE 霸王茶姬 (near H2)" }
+      { id: 52, note: "Dinner · Fu 1088 Shanghainese Villa (near H2)" },
+      { id: 57, note: "Late-Night Option · Jing'an Temple Night Eats" }
     ]
   },
   {
@@ -481,7 +489,9 @@ function renderRoute() {
         "https://www.instagram.com/reel/DgUvDDEMRyH/",
         "https://www.instagram.com/reel/Dg1xVSpOe7T/",
         "https://www.instagram.com/reel/Dg2I29KzuXq/",
-        "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de"
+        "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de",
+        "http://xhslink.com/o/40S8BADJaJQ",
+        "https://m.dianping.com/shopinfo/G6cfiFJXUPx61kTL"
       ])
   );
   const unmappedLive = sharedNtfyItems.filter((x) => !mappedUrls.has((x.url || "").split("?")[0]));
@@ -638,7 +648,9 @@ function renderHistory() {
         "https://www.instagram.com/reel/DgUvDDEMRyH/",
         "https://www.instagram.com/reel/Dg1xVSpOe7T/",
         "https://www.instagram.com/reel/Dg2I29KzuXq/",
-        "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de"
+        "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de",
+        "http://xhslink.com/o/40S8BADJaJQ",
+        "https://m.dianping.com/shopinfo/G6cfiFJXUPx61kTL"
       ])
   );
 

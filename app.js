@@ -1193,7 +1193,27 @@ function setupEvents() {
   });
 }
 
+function renderDDay() {
+  const el = document.getElementById("dday-pill");
+  if (!el) return;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const start = new Date(2026, 11, 25); // Dec 25, 2026
+  const end = new Date(2027, 0, 1);    // Jan 1, 2027
+  const diff = Math.round((start - today) / 86400000);
+  if (diff > 0) {
+    el.textContent = `D-${diff}`;
+  } else if (diff === 0) {
+    el.textContent = "D-Day";
+  } else if (today <= end) {
+    el.textContent = `Day ${1 - diff}`;
+  } else {
+    el.textContent = "Completed";
+  }
+}
+
 async function boot() {
+  renderDDay();
   const res = await fetch(`data/places.json?t=${Date.now()}`, { cache: "no-store" });
   DATA = await res.json();
   renderHotels();

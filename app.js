@@ -1338,10 +1338,10 @@ const MAKEUP_20 = [
   { name: "11. 규찮 추천 헤어 강점 출장 쌤", img: "assets/photos/cand_m12.jpg", contact: "", contactType: "IG Reel", price: "출장 헤메 (댓글 문의) · 약 1.5~2시간", hygiene: false, badge: "★ 헤어강추", note: "수주 서치 후 헤어 실력 보고 선택해 대성공 · 무한 칭찬 + 스냅 촬영", url: "https://www.instagram.com/p/DhFMQTaowR9/" },
   { name: "12. 주소현 추천 50분 초고속 금손 쌤", img: "assets/photos/cand_m17.jpg", contact: "zjshhh", contactType: "할인코드", price: "10% 할인 (zjshhh) · 헤메 총 50분 소요", hygiene: false, badge: "★ 50분 초고속", note: "헤메 50분 만에 끝내는 초고속 금손, 시안 맞추고 중간 수정 반영 빠름", url: "https://www.instagram.com/p/Del6HGBD1Sb/" },
   { name: "13. 인서 추천 출장 헤메 정리 릴스", img: "assets/photos/cand_m9.jpg", contact: "Xuchen959585", contactType: "WeChat", price: "일상 299 / 화려 369위안 · 2인 2~2.5시간", hygiene: false, badge: "", note: "인생 메컵 후기 · 헤어/메이크업 시안 따로 보내는 꿀팁", url: "https://www.instagram.com/p/DgZevCYyyIA/" },
-  { name: "14. 초연미학 (CY初颜美学)", img: "assets/photos/cand_m10.jpg", contact: "IG DM", contactType: "Instagram", price: "샵 / 출장 문의 · 약 1.5~2시간", hygiene: false, badge: "", note: "촉촉한 광채 베이스 + 청순 강아지 눈 + 글로시 립 한국 스타일", url: "https://www.instagram.com/p/DgMx2PKv8J4/" },
-  { name: "15. Han雪梨 (Shanghai Makeup)", img: "assets/photos/cand_m11.jpg", contact: "IG DM", contactType: "Instagram", price: "호텔 출장 (문의) · 약 1.5~2시간", hygiene: false, badge: "", note: "한국인 여행객 전용 호텔 방문 헤메 전문", url: "https://www.instagram.com/p/DfzZ_GXNWpM/" },
-  { name: "16. 지예지예 메이크업 쌤", img: "assets/photos/cand_m15.jpg", contact: "IG DM", contactType: "Instagram", price: "출장/샵 문의 · 약 1.5~2시간", hygiene: false, badge: "", note: "인스타 후기 추천 쌤", url: "https://www.instagram.com/p/DgAhvD2S2od/" },
-  { name: "17. 95makeup", img: "assets/photos/cand_m16.jpg", contact: "IG DM", contactType: "Instagram", price: "헤어 포함 맞춤형 출장 · 약 1.5~2시간", hygiene: false, badge: "", note: "얼굴형·분위기 맞춤 호텔 방문 스타일링", url: "https://www.instagram.com/p/DfwQK_nz1bs/" },
+  { name: "14. 이로영 또 가고싶은 상하이 헤메샵 후기", img: "assets/photos/cand_m14.jpg", contact: "IG 후기", contactType: "Review", price: "헤메샵 · 약 1.5~2시간", hygiene: false, badge: "★ 또가고싶음", note: "실제 고객 후기: '나는 너무 좋았다.. 또 가고싶음' (와우뷰티 쇼핑 동선 추천)", url: "https://www.instagram.com/p/DbQPvgIinWO/" },
+  { name: "15. viv 호주 여행객 호텔 출장 헤메 후기", img: "assets/photos/cand_m15.jpg", contact: "IG 후기", contactType: "Review", price: "호텔 출장 · 약 1.5~2시간", hygiene: false, badge: "★ 실후기", note: "외국인 솔로 여행객 호텔 방 출장 메이크업 성공 후기", url: "https://www.instagram.com/p/DgzlFYmAgrl/" },
+  { name: "16. 지예지예 메이크업 쌤 후기 (Yang Esther)", img: "assets/photos/cand_m15.jpg", contact: "IG 후기", contactType: "Review", price: "출장/샵 문의 · 약 1.5~2시간", hygiene: false, badge: "★ 실후기", note: "실제 고객 추천 후기 ('사랑해 지예지예 상하이 메이크업 쌤 추천')", url: "https://www.instagram.com/p/DgAhvD2S2od/" },
+  { name: "17. 플리즈 중국 메이크업 실사 후기", img: "assets/photos/cand_m17.jpg", contact: "IG 후기", contactType: "Review", price: "샵/출장 · 약 1.5~2시간", hygiene: false, badge: "★ 실후기", note: "'다 필터빨인 줄 알았는데 아니더라' 실물 비포·애프터 후기", url: "https://www.instagram.com/p/DhCxXivxIKD/" },
   { name: "18. 샤오창란 (小苍兰 Xiaocanglan)", img: "assets/photos/cand_m18.jpg", contact: "xiaocanglan111", contactType: "Instagram", price: "치파오+헤메 체험 · 약 1.5~2시간", hygiene: false, badge: "", note: "헤메 맛집으로 유명한 치파오/왕홍 체험 샵", url: "https://www.instagram.com/p/DgfeLZxpf4N/" },
   { name: "19. 운지영 한푸사진관 (云栀影 · 예원)", img: "assets/photos/cand_m19.jpg", contact: "shanghai.pick", contactType: "Instagram", price: "치파오+헤메 · 약 1.5~2시간", hygiene: false, badge: "", note: "예원점 치파오걸즈 헤메+스냅 체험", url: "https://www.instagram.com/p/Dgwx4gMzsaj/" },
   { name: "20. GIANNA 추천 $60 호텔 출장 헤메", img: "assets/photos/cand_m20.jpg", contact: "IG DM", contactType: "Instagram", price: "약 $60 (헤어+메이크업) · 약 1.5시간", hygiene: false, badge: "", note: "호텔 방으로 직접 방문하는 가성비 헤메", url: "https://www.instagram.com/p/DgEVFSJNzT-/" }
@@ -1353,7 +1353,7 @@ const PHOTOGRAPHERS_10 = [
   { name: "3. 다람지현 추천 와이탄 1등 작가 (영어 가능)", img: "assets/photos/cand_p4.jpg", contact: "IG DM", price: "1장 25위안 (47장 1,000위안)", badge: "★ 47장 픽", note: "수시간 서치 후 픽! 와이탄 2곳+동방명주 안내, 영어 소통 원활, 위챗 사전예약", url: "https://www.instagram.com/p/DXeLLO3k4gh/" },
   { name: "4. 해피해일리 추천 와이탄 작가 (한국어 가능)", img: "assets/photos/cand_p5.jpg", contact: "IG DM", price: "장당 결제 (구매 강요 X)", badge: "★ 강추", note: "하트시그널 우열 와이탄 스냅 작가 · 한국어 패치+포즈 티칭+A급 보정", url: "https://www.instagram.com/p/DgkBkttyqz_/" },
   { name: "5. 👩 Lia 리아 (와이탄 야경 실사 포트폴리오)", img: "assets/photos/cand_p3.jpg", contact: "IG DM", price: "1장 30위안 (보정 포함)", badge: "", note: "와이탄 밤 야경 고객 실제 촬영본 확인 가능", url: "https://www.instagram.com/p/DfjnSSNSKk7/" },
-  { name: "6. 포니 추천 우캉멘션+와이탄 작가", img: "assets/photos/cand_p6.jpg", contact: "IG DM", price: "위챗 사전예약", badge: "", note: "단속 피해 미리 예약하는 낮 우캉멘션·밤 와이탄 스냅 작가", url: "https://www.instagram.com/p/DWt39LCCWER/" },
+  { name: "6. 👩 다은 추천 우캉멘션 정식 스냅 (NoPhotoshop)", img: "assets/photos/cand_p6.jpg", contact: "대종디엔핑/위챗", price: "정식 매장 스냅", badge: "★ 단속걱정 X", note: "NoPhotoshop定制旅拍 (兴国路408号2층 R4 · 우캉멘션 바로 앞 정식 허가 매장 스냅)", url: "https://www.instagram.com/p/DfvxAvEBjC2/" },
   { name: "7. KARI 와이탄 스트릿 스냅 1탄", img: "assets/photos/cand_p7.jpg", contact: "IG 고정댓글", price: "현장/사전 문의", badge: "", note: "동방명주 배경 와이탄 야경 인생샷", url: "https://www.instagram.com/p/DRqrlUjATzK/" },
   { name: "8. PhotoWith 셀프 스튜디오 (허동구거점)", img: "assets/photos/cand_p8.jpg", contact: "워크인/현장", price: "인화+보정 패키지", badge: "", note: "#10 호둥구거 내 위치 · 실패 없는 빈티지 감성 스튜디오", url: "https://www.instagram.com/p/DaNeYmxTy8E/" },
   { name: "9. PhotoWith 셀프 스튜디오 (샹양난루점)", img: "assets/photos/cand_p9.jpg", contact: "워크인/현장", price: "인화+보정 패키지", badge: "", note: "연예인·인플루언서 핫플 · 보정 후 즉시 인화", url: "https://www.instagram.com/p/DgM4iqozXnd/" },
@@ -1444,7 +1444,8 @@ function renderCandidates() {
           1) <b>헤어/메이크업 시안 따로</b> 보내기 + <i>"베이스 얇게(轻薄一点), 블러셔 연하게(淡一点)"</i> 미리 요청<br>
           2) 업체 랜덤 배정(복불복)보다 <b>개인 아티스트 지정</b>(#1~#5)이 실패 확률이 가장 낮음<br>
           3) <b>위생</b>: 개인 일회용 퍼프·면봉 챙기거나 위챗으로 새 퍼프 요청 (✓ 위생검증 #6·#7 추천)<br>
-          4) <b>스냅</b>: 우캉멘션·와이탄은 단속 있어 <b>길거리 호객 대신 사전 예약</b> + 구매 강요 없는 작가 선택
+          4) <b>스냅</b>: 우캉멘션·와이탄은 단속 있어 <b>길거리 호객 대신 사전 예약</b> + 구매 강요 없는 작가 선택<br>
+          5) <b>샤오홍슈 아이돌/청담 스타일</b>: <b>SHISPACE 舍作</b> (<code>静安区康定路360号</code> · 1,388~1,580위안+, 2~2.5시간, 상하이판 제니하우스 · 따종디엔핑 예약) 또는 샤오홍슈에서 <code>上海韩系爱豆妆</code> · <code>上海清透妆造</code> 검색!
         </div>
         <div class="cand-grid">
           ${MAKEUP_20.map(

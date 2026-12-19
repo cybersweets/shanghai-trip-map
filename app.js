@@ -34,6 +34,9 @@ function byTagHtml(by) {
   if (v === "AI") {
     return `<span class="by-tag by-ai" title="Recommended by AI">🤖</span>`;
   }
+  if (v === "E·AI") {
+    return `<span class="by-tag by-ai" title="Elin & AI">E·🤖</span>`;
+  }
   const cls = v === "J" ? "by-j" : v === "E·J" ? "by-ej" : "by-e";
   return `<span class="by-tag ${cls}" title="Added by ${v === "J" ? "Jen" : v === "E·J" ? "Elin & Jen" : "Elin"}">${v}</span>`;
 }
@@ -285,6 +288,7 @@ function renderDirectory(list) {
             <div class="place-head">
               <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
               ${byTagHtml(p.by)}
+              ${p.overlapReason ? `<span class="dup-tag">${p.overlapReason}</span>` : ""}
               <span class="place-title">${p.name}</span>
             </div>
             <div class="place-sub">${p.sub} · ${p.area}</div>
@@ -448,6 +452,7 @@ function renderRoute() {
               ${p.img ? `<div class="mini-thumb"><img src="${p.img}" alt="${p.name}" loading="lazy" /></div>` : ""}
               <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
               ${byTagHtml(p.by)}
+              ${p.overlapReason ? `<span class="dup-tag">${p.overlapReason}</span>` : ""}
               <div class="stop-info">
                 <div class="stop-name">${idx + 1}. ${p.name} <span class="muted-sm">· ${p.area}</span></div>
                 <div class="stop-meta">${p.zhName} · ${p.zhAddress}</div>
@@ -1186,6 +1191,11 @@ async function boot() {
   const res = await fetch(`data/places.json?t=${Date.now()}`, { cache: "no-store" });
   DATA = await res.json();
   renderHotels();
+  const overlapBtn = document.querySelector('#filter-pills .pill[data-cat="overlap"]');
+  if (overlapBtn) {
+    const cnt = DATA.places.filter((p) => p.overlap).length;
+    overlapBtn.textContent = `Both Lists ★ (${cnt})`;
+  }
   initMap();
   const list = getFilteredPlaces();
   renderMapMarkers(list);

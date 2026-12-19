@@ -485,6 +485,15 @@ body {
 .by-j { background: #D1FAE5; color: #047857; }
 .by-ej { background: #FEF3C7; color: #B45309; }
 .by-ai { background: #F3E8FF; color: #7E22CE; }
+.dup-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #FEF08A;
+  color: #854D0E;
+  flex-shrink: 0;
+}
 .res-status {
   font-size: 10.5px;
   font-weight: 700;

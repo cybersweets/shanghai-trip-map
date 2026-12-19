@@ -95,7 +95,8 @@
       "ig": "https://www.instagram.com/reel/DbsoysWSO0o/",
       "zhName": "观夏 To Summer(湖南路闲庭)",
       "zhAddress": "上海市徐汇区湖南路111号",
-      "by": "E"
+      "by": "E",
+      "overlapReason": "Both Lists ★"
     },
     {
       "id": 6,
@@ -110,7 +111,8 @@
       "ig": "https://www.instagram.com/p/Dfwx9zwk2WK/",
       "zhName": "野兽派 BEAST(新天地店)",
       "zhAddress": "上海市黄浦区兴业路123弄新天地南里",
-      "by": "E"
+      "by": "E",
+      "overlapReason": "Both Lists ★"
     },
     {
       "id": 7,
@@ -118,14 +120,15 @@
       "sub": "Mansion & café",
       "area": "Jing'an",
       "cat": "shop",
-      "overlap": false,
+      "overlap": true,
       "lat": 31.229194,
       "lng": 121.454558,
       "img": "assets/photos/img_064_450x600.jpg",
       "ig": "https://www.instagram.com/p/DZmm2F4D8rI/?img_index=2",
       "zhName": "迷上 Prada 荣宅",
       "zhAddress": "上海市静安区陕西北路186号",
-      "by": "E"
+      "by": "E",
+      "overlapReason": "Elin 2x ★"
     },
     {
       "id": 8,
@@ -200,7 +203,8 @@
       "ig": "https://www.instagram.com/reel/DdlgH_KSP5l/",
       "zhName": "蕾虎 LABELHOOD HOUSE(巨鹿路店)",
       "zhAddress": "上海市静安区巨鹿路758号",
-      "by": "E"
+      "by": "E",
+      "overlapReason": "Both Lists ★"
     },
     {
       "id": 13,
@@ -373,14 +377,15 @@
       "sub": "Shengjianbao",
       "area": "Nanjing E.",
       "cat": "food",
-      "overlap": false,
+      "overlap": true,
       "lat": 31.235476,
       "lng": 121.477861,
       "img": "assets/photos/img_027_338x601.jpg",
       "ig": "https://www.instagram.com/reel/Dd3VlTOu7pc/",
       "zhName": "莱莱小笼 / 萝春阁",
       "zhAddress": "上海市黄浦区天津路506号",
-      "by": "E"
+      "by": "E",
+      "overlapReason": "Elin 2x ★"
     },
     {
       "id": 25,
@@ -395,7 +400,8 @@
       "ig": "https://www.instagram.com/reel/DYwrDCVPQOw/",
       "zhName": "沪公馆(外滩店)",
       "zhAddress": "上海市黄浦区外滩",
-      "by": "E·J"
+      "by": "E·J",
+      "overlapReason": "E·J Both ★ (3x)"
     },
     {
       "id": 26,
@@ -403,14 +409,15 @@
       "sub": "Peking duck",
       "area": "Xintiandi",
       "cat": "food",
-      "overlap": false,
+      "overlap": true,
       "lat": 31.219505,
       "lng": 121.471424,
       "img": "assets/photos/img_034_456x601.jpg",
       "ig": "https://www.instagram.com/p/DbaqAWhjwT5/?img_index=6",
       "zhName": "夜上海 Ye Shanghai(新天地店)",
       "zhAddress": "上海市黄浦区马当路119号新天地南里",
-      "by": "E"
+      "by": "E",
+      "overlapReason": "Elin 2x ★"
     },
     {
       "id": 27,
@@ -440,7 +447,8 @@
       "ig": "https://www.instagram.com/reel/Dd1NYuVJNqK/",
       "zhName": "很久以前羊肉串(南京西路店)",
       "zhAddress": "上海市静安区南京西路",
-      "by": "E"
+      "by": "E",
+      "overlapReason": "Elin 3x ★"
     },
     {
       "id": 29,
@@ -455,7 +463,8 @@
       "ig": "https://www.instagram.com/p/DRqjIuMkomW/?img_index=6",
       "zhName": "上海艾迪逊酒店 YONE / ROOF",
       "zhAddress": "上海市黄浦区南京东路199号",
-      "by": "E"
+      "by": "E",
+      "overlapReason": "Both Lists ★"
     },
     {
       "id": 30,
@@ -553,14 +562,15 @@
       "sub": "Taro & mochi milk tea",
       "area": "Xintiandi",
       "cat": "cafe",
-      "overlap": false,
+      "overlap": true,
       "lat": 31.2195,
       "lng": 121.4748,
       "img": "assets/photos/ahma.jpg",
       "ig": "",
       "zhName": "阿嬷手作(新天地店)",
       "zhAddress": "上海市黄浦区兴业路123弄新天地南里",
-      "by": "AI"
+      "by": "E·AI",
+      "overlapReason": "E·AI Both ★"
     },
     {
       "id": 37,
@@ -703,14 +713,15 @@
       "sub": "Garlic crayfish + noodles",
       "area": "Huangpu / Huaihai",
       "cat": "food",
-      "overlap": false,
+      "overlap": true,
       "lat": 31.2248,
       "lng": 121.4775,
       "img": "assets/photos/ig_46.jpg",
       "ig": "https://www.instagram.com/reel/DgfEhmkTIN2/",
       "zhName": "红盔甲·小龙虾",
       "zhAddress": "上海市黄浦区寿宁路",
-      "by": "E"
+      "by": "E",
+      "overlapReason": "Elin 2x ★"
     },
     {
       "id": 47,

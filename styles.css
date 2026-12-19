@@ -563,6 +563,36 @@ body {
   -webkit-touch-callout: none;
   user-select: none;
 }
+.hygiene-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #DCFCE7;
+  color: #15803D;
+}
+.cand-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.cand-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+}
+.cand-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cand-title { font-size: 13.5px; font-weight: 700; }
+.cand-sub { font-size: 11.5px; color: var(--muted); }
+.cand-note { font-size: 11.5px; color: var(--text); line-height: 1.4; }
+@media (max-width: 780px) {
+  .cand-grid { grid-template-columns: 1fr; }
+}
 .preview-title { font-size: 13px; font-weight: 600; }
 .preview-url { font-size: 11.5px; color: var(--muted); word-break: break-all; }
 

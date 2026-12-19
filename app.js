@@ -33,6 +33,7 @@ let remoteIssues = [];
 let sharedNtfyItems = [];
 let reservationsList = [];
 let scheduleMoves = {};
+let candFilter = "all";
 let detectedWho = "Elin";
 
 function byTagHtml(by) {
@@ -138,6 +139,7 @@ async function copyText(text, label = "Copied Chinese address!") {
     showToast(label);
   }
 }
+window.copyText = copyText;
 
 function openTaxiModal(item) {
   document.getElementById("tm-label").textContent = item.id ? `${item.id} · TAXI CARD` : "TAXI CARD";
@@ -1247,6 +1249,15 @@ function setupEvents() {
     showToast("Reservations refreshed!");
   });
 
+  document.querySelectorAll("#cand-filter-pills .pill").forEach((p) => {
+    p.addEventListener("click", () => {
+      document.querySelectorAll("#cand-filter-pills .pill").forEach((x) => x.classList.remove("active"));
+      p.classList.add("active");
+      candFilter = p.dataset.cand;
+      renderCandidates();
+    });
+  });
+
   document.querySelectorAll("#history-filter-pills .pill").forEach((p) => {
     p.addEventListener("click", () => {
       document.querySelectorAll("#history-filter-pills .pill").forEach((x) => x.classList.remove("active"));
@@ -1313,6 +1324,198 @@ function setupEvents() {
   });
 }
 
+const MAKEUP_20 = [
+  { name: "1. 윤경 추천 샵/출장", contact: "xX781294969", contactType: "WeChat", price: "출장 488위안 / 샵 258위안 / 헤어만 88위안", hygiene: false, note: "코쉐딩·립 찰떡, 신천지 도보 700m (黄浦区普安路128号淮海大厦东楼5楼520室)", url: "https://www.instagram.com/p/DgMvXZ0yJEJ/" },
+  { name: "2. 🦊 화려한 중녀st 쌤 (아무말아카이브 1)", contact: "isjx1998", contactType: "WeChat / IG", price: "호텔 출장 (문의)", hygiene: false, note: "파우더 얇게 여러 번 = 지속력 최고, 쌍테+앙큼폭스 고양이상 장인", url: "https://www.instagram.com/p/DfB9lWkxMHK/" },
+  { name: "3. 🧚🏻 한국 무드st 쌤 (아무말아카이브 2)", contact: "honey_ovo_ping", contactType: "WeChat / XHS", price: "호텔 출장 (문의)", hygiene: false, note: "얇고 투명한 피부 표현 + 한국 인플루언서 무드, 매우 친절", url: "https://www.instagram.com/p/DfB9lWkxMHK/" },
+  { name: "4. 연수 추천 위생 청결 출장 쌤", contact: "", contactType: "IG Reel", price: "약 6만원대 (2시간 소요)", hygiene: true, note: "✓ 위생 검증: 오시자마자 손 씻고 퍼프 전부 새 제품 + 버블 마스크 기초 사용, 트러블 X", url: "https://www.instagram.com/p/DYwdcnXToKg/" },
+  { name: "5. 미래 추천 브러쉬 청결 출장 쌤", contact: "", contactType: "IG Reel", price: "약 6만원대 (카카오페이 가능)", hygiene: true, note: "✓ 위생 검증: 브러쉬 매우 깨끗, 기초 탄탄+파우더 지속력 대박, 눈썹 추천", url: "https://www.instagram.com/p/DgW9nUAtQ09/" },
+  { name: "6. 소아이미학 (小艾美学)", contact: "Xuchen959585", contactType: "WeChat", price: "출장 일상 299위안 / 화려 369위안 (예약금 100위안)", hygiene: false, note: "인서·하디미·수민 다수 추천, 2인 2~2.5시간 (선생님 랜덤 배정)", url: "https://www.instagram.com/p/DgZevCYyyIA/" },
+  { name: "7. 모하뉴 추천 출장 언니", contact: "xfkx99", contactType: "WeChat", price: "보증금 200위안 (레퍼런스별 상이)", hygiene: false, note: "내돈내산 출장 헤메 대성공 후기", url: "https://www.instagram.com/p/DgsFQEBi2fP/" },
+  { name: "8. 무지 메이크업 (MuZi / 莯子)", contact: "xuchen959583", contactType: "WeChat", price: "299~350위안 (약 6만원대)", hygiene: false, note: "상하이 전 지역 호텔 출장, 도우인 속눈썹·눈매 확장 강점", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%B6%9C%EC%9E%A5%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
+  { name: "9. 징안구 디테일 출장 샵", contact: "YXCZ90", contactType: "WeChat", price: "약 348위안", hygiene: false, note: "징안구·시내 중심가 출장, 꼼꼼한 헤어·메이크업 디테일", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%B6%9C%EC%9E%A5%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
+  { name: "10. 초연미학 (CY初颜美学)", contact: "IG DM", contactType: "Instagram", price: "샵 / 출장 문의", hygiene: false, note: "촉촉한 광채 베이스 + 청순 강아지 눈 + 글로시 립 한국 스타일", url: "https://www.instagram.com/p/DgMx2PKv8J4/" },
+  { name: "11. Han雪梨 (Shanghai Makeup)", contact: "IG DM", contactType: "Instagram", price: "호텔 출장 (문의)", hygiene: false, note: "한국인 여행객 전용 호텔 방문 헤메 전문", url: "https://www.instagram.com/p/DfzZ_GXNWpM/" },
+  { name: "12. 규찮 추천 헤어 강점 출장 쌤", contact: "", contactType: "IG Reel", price: "출장 헤메", hygiene: false, note: "헤어 디테일 최상, 무한 칭찬 + 스냅 사진 많이 찍어줌", url: "https://www.instagram.com/p/DhFMQTaowR9/" },
+  { name: "13. 방은미 추천 개인 쌤 (앞머리/쌍테)", contact: "IG DM", contactType: "Instagram", price: "출장 2인 동시 가능", hygiene: false, note: "앞머리 본드 고정+흑채+쌍테+귀 테이프까지 꼼꼼한 개인 쌤", url: "https://www.instagram.com/p/De0E8ktRG5Y/" },
+  { name: "14. 여니 추천 한국 느낌 언니", contact: "IG DM", contactType: "Instagram", price: "출장 헤메", hygiene: false, note: "3일 내내 받은 한국 감성 찰떡 아티스트", url: "https://www.instagram.com/p/DedWHKGJYl8/" },
+  { name: "15. 지예지예 메이크업 쌤", contact: "IG DM", contactType: "Instagram", price: "출장/샵 문의", hygiene: false, note: "인스타 후기 추천 쌤", url: "https://www.instagram.com/p/DgAhvD2S2od/" },
+  { name: "16. 95makeup", contact: "IG DM", contactType: "Instagram", price: "헤어 포함 맞춤형 출장", hygiene: false, note: "얼굴형·분위기 맞춤 호텔 방문 스타일링", url: "https://www.instagram.com/p/DfwQK_nz1bs/" },
+  { name: "17. 죽간묵 (竹间墨 · 예원)", contact: "Zhujianmo111", contactType: "WeChat", price: "한푸+헤메+스냅 패키지", hygiene: false, note: "예원 인근 한국인 후기 최다 왕홍 스튜디오", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%99%95%ED%99%8D%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
+  { name: "18. 즈밍얼 좡자오팡 (知名儿妆造坊)", contact: "Zhiminger111", contactType: "WeChat", price: "한푸/치파오+헤메", hygiene: false, note: "예원 인근, 외국인(한/일) 응대 경험 풍부", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%99%95%ED%99%8D%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
+  { name: "19. 한의화상 (汉仪华裳 · 예원점)", contact: "hyhsyuyuan", contactType: "WeChat", price: "의상+헤메+1:1 스냅", hygiene: false, note: "Tel: 18019741829 · 예원 야간 스냅 동선 최적", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%98%88%EC%9B%90%20%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" },
+  { name: "20. 춘불완한푸촬영 (春不晚)", contact: "15618890103", contactType: "WeChat", price: "왕홍 헤메+스냅", hygiene: false, note: "화려한 왕홍 스타일링·고퀄리티 스냅", url: "https://www.instagram.com/explore/search/keyword/?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%99%95%ED%99%8D%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85" }
+];
+
+const PHOTOGRAPHERS_10 = [
+  { name: "1. 다람지현 추천 와이탄 1등 작가 (영어 가능)", contact: "IG DM", price: "1장 25위안 (47장 1,000위안 할인)", note: "와이탄 2곳+동방명주 스팟 안내, 영어 소통 원활, 위챗 사전예약", url: "https://www.instagram.com/p/DXeLLO3k4gh/" },
+  { name: "2. 다람지현 추천 우캉멘션 작가", contact: "IG DM", price: "1장 30위안", note: "우캉멘션 낮 스냅 전문, 호객 작가 피하고 사전 예약 추천", url: "https://www.instagram.com/p/DXeLLO3k4gh/" },
+  { name: "3. Lia 리아 (와이탄 여성 사진작가)", contact: "IG DM", price: "1장 30위안 (보정 포함)", note: "자세 하나하나 티칭 + 감각적 보정 + 휴대폰 빠른 전송, 마음에 드는 사진만 결제", url: "https://www.instagram.com/p/DfjnSSNSKk7/" },
+  { name: "4. 하트시그널 우열 와이탄 작가 (해피해일리)", contact: "IG DM", price: "장당 결제 (구매 강요 X)", note: "한국어 패치 완료 + 포즈 티칭 + A급 보정 실력", url: "https://www.instagram.com/p/DgkBkttyqz_/" },
+  { name: "5. 와이탄 이모키드 길거리 스냅 (KARI)", contact: "IG 고정댓글", price: "현장/사전 문의", note: "유니크한 스트릿 감성 와이탄 야경 인생샷", url: "https://www.instagram.com/p/DRqrlUjATzK/" },
+  { name: "6. PhotoWith 셀프 스튜디오 (허동구거점)", contact: "워크인/현장", price: "인화+보정 패키지", note: "연예인·인플루언서 핫플, #10 호둥구거 바로 안 (예쁜 초록/빈티지 배경)", url: "https://www.instagram.com/p/DaNeYmxTy8E/" },
+  { name: "7. PhotoWith 셀프 스튜디오 (샹양난루점)", contact: "워크인/현장", price: "인화+보정 패키지", note: "대기 적은 지점 공략 가능, 촬영 후 즉시 인화", url: "https://www.instagram.com/p/DgM4iqozXnd/" },
+  { name: "8. 튤니 추천 와이탄 스냅 작가", contact: "IG DM", price: "코스별 상이", note: "포즈 티칭 + 중티나지만 만족도 높은 인생 스냅", url: "https://www.instagram.com/p/DhHlRUGRZ_W/" },
+  { name: "9. 마이리얼트립 / 클룩 한국인 스냅 작가", contact: "앱 예약", price: "1~2시간 코스", note: "한국어 소통 + 자연스러운 K-보정 + 정식 스튜디오 안전 촬영", url: "https://www.myrealtrip.com/search?q=%EC%83%81%ED%95%98%EC%9D%B4%20%EC%8A%A4%EB%83%85" },
+  { name: "10. 이설아 추천 와이탄 스트릿 스냅", contact: "IG DM", price: "장당/패키지", note: "와이탄 인생샷 포토스팟 3곳 동선 안내", url: "https://www.instagram.com/p/DZNMQ54zXzw/" }
+];
+
+const APPS_AND_VPN = [
+  { name: "VPN / eSIM (인스타·구글·카톡)", cat: "필수 통신", note: "한국 통신사 로밍 또는 홍콩/마카오 경유 여행자 eSIM(자동 VPN)을 쓰면 별도 VPN 없이 인스타·구글·유튜브·카톡 전부 바로 됨! 현지 와이파이/중국 유심 쓸 때만 LetsVPN·Astrill 등 유료 VPN 필수 (무료 VPN은 중국에서 거의 차단됨)" },
+  { name: "Alipay (알리페이 · 支付宝)", cat: "결제 · 택시 · 지하철", note: "현금 0원으로 결제 100% 가능 (트래블월렛/신용카드 등록, 200위안 초과 시 3% 수수료). 앱 내 DiDi 미니앱으로 택시 호출 & Metro QR로 지하철 탑승까지 한 번에 해결" },
+  { name: "WeChat (위챗 · 微信)", cat: "예약 · 줄서기 · 번역", note: "헤메/스냅/식당 예약 소통 필수 (위챗 내 자동 번역 기능). 헌지우이치엔(#28) 등 인기 맛집 원격 웨이팅 QR 스캔은 위챗으로만 가능" },
+  { name: "Amap (고덕지도 · 高德地图)", cat: "중국 네비/지도", note: "중국은 구글맵 위치가 어긋남! 영문판 지원, 이 웹사이트의 'Open in Amap' 또는 중국어 주소 복붙으로 길찾기·도보·택시 정확도 100%" },
+  { name: "DiDi (디디추싱 · 滴滴出行)", cat: "택시 호출", note: "알리페이 안 미니앱으로도 가능하지만 영문 전용 DiDi 앱을 받아두면 카드 결제·목적지 복붙이 더 편함 (상하이 30분 이동 약 1만원 수준)" },
+  { name: "Dianping (따종디엔핑 · 大众点评)", cat: "맛집 웨이팅 · 예약", note: "중국판 캐치테이블/망고플레이트. 미슐랭/인기 식당 실시간 웨이팅, 예약, 메뉴 사진 확인용" },
+  { name: "Papago (파파고) & Trip.com", cat: "번역 · 호텔/티켓", note: "메뉴판 카메라 번역은 파파고, 호텔·기차표·헤드스파/디즈니/전시 티켓은 트립닷컴(한국어·원화 결제)" },
+  { name: "Meituan (메이투안 · 美团) / Metro大都会", cat: "배달 · 지하철", note: "루나베리 망고·밀크티·야식 호텔 배달(배달비 0원~소액)은 메이투안, 지하철 전용은 Metro大都会(또는 알리페이 교통카드)" }
+];
+
+const BOOKING_DINING = [
+  { pid: 25, method: "대종디엔핑 / 위챗 예약 (E·J 공동픽 ★)", note: "와이탄 예원점 뷰 맛집 · 2인 세트 5만원대, 주말/저녁 사전예약 권장" },
+  { pid: 22, method: "대종디엔핑 / 전화 예약", note: "장위안 미슐랭 1스타 프렌치·일식 · 사전 예약 필수" },
+  { pid: 50, method: "대종디엔핑 / 위챗 사전예약 필수", note: "와이탄 미슐랭 베이징덕 · 창가석 예약 권장" },
+  { pid: 52, method: "대종디엔핑 / 전화 사전예약 필수", note: "진닝루 프라이빗 룸 별장 홍샤오로우 (H2 근처)" },
+  { pid: 26, method: "대종디엔핑 예약 가능", note: "신천지 미슐랭 가이드 베이징덕" },
+  { pid: 28, method: "위챗 미니프로그램 원격 줄서기", note: "현장 대기 길어 출발 전 위챗으로 미리 번호표 뽑기 필수" },
+  { pid: 46, method: "대종디엔핑 예약 또는 평일 13시 이후", note: "마늘롱샤 피크타임 대기 극악 · 시간대 피해 방문 추천" },
+  { pid: 47, method: "사전 예약 권장 (특히 12/31 연말)", note: "와이탄 동방명주 뷰 럭셔리 베이징덕" },
+  { pid: 53, method: "대종디엔핑 사전 예약 권장", note: "난징동루 지우장루 게살·털게 요리 (4.8★)" },
+  { pid: 29, method: "사전 창가석 예약 추천", note: "에디션 호텔 루프탑/YONE 바 · 선셋·야경 시간대 예약" },
+  { pid: 30, method: "워크인/사전 예약", note: "리젠트 5F 바 · 조용한 와이탄 야경 칵테일" },
+  { pid: 54, method: "대종디엔핑 예약", note: "쥐루루 가든 비스트로 & 바 (4.8★)" },
+  { pid: 55, method: "위챗 / 대종디엔핑 문의", note: "샹양북루 칵테일 바 (4.6★)" },
+  { pid: 40, method: "인스타 @shang_hai_spa DM 또는 트립닷컴·와그·NOL", note: "H1 근처 1:1 프라이빗 헤드스파 · 저녁 마지막 타임 예약" }
+];
+
+window.quickReserveCandidate = (title, cat, note) => {
+  document.querySelector('.seg-btn[data-tab="reservations"]').click();
+  document.getElementById("res-title").value = title;
+  document.getElementById("res-cat").value = cat;
+  document.getElementById("res-note").value = note || "";
+  document.getElementById("res-title").focus();
+  showToast("Pre-filled in Reservations! Pick date & save.");
+};
+
+function renderCandidates() {
+  const el = document.getElementById("candidates-container");
+  if (!el) return;
+  const sections = [];
+
+  if (candFilter === "all" || candFilter === "makeup") {
+    sections.push(`
+      <div class="day-card">
+        <div class="day-hdr">
+          <div class="day-title">Hair &amp; Makeup (20 Verified Candidates)</div>
+          <span class="day-hotel">Click WeChat to Copy · + Reserve</span>
+        </div>
+        <div class="cand-grid">
+          ${MAKEUP_20.map(
+            (m) => `
+            <div class="cand-card">
+              <div>
+                <div class="cand-top">
+                  <div class="cand-title">${m.name}</div>
+                  ${m.hygiene ? `<span class="hygiene-pill">✓ 위생검증</span>` : ""}
+                </div>
+                <div class="cand-sub">${m.price} ${m.contact ? `· ${m.contactType}: <b>${m.contact}</b>` : ""}</div>
+                <div class="cand-note" style="margin-top:4px">${m.note}</div>
+              </div>
+              <div class="place-actions">
+                ${m.contact && !m.contact.includes("DM") ? `<button class="btn-sm primary" onclick="copyText('${m.contact}', 'Copied ID: ${m.contact}')">Copy ID</button>` : ""}
+                <button class="btn-sm" onclick="quickReserveCandidate('${m.name.replace(/'/g, "")}', 'Hair & Makeup', '${(m.contact ? m.contactType + ": " + m.contact + " · " : "") + m.price}')">+ Reserve</button>
+                <a class="btn-sm" href="${m.url}" target="_blank" rel="noopener">Reel ↗</a>
+              </div>
+            </div>`
+          ).join("")}
+        </div>
+      </div>`);
+  }
+
+  if (candFilter === "all" || candFilter === "photo") {
+    sections.push(`
+      <div class="day-card">
+        <div class="day-hdr">
+          <div class="day-title">Photographers &amp; Snap Studios (10)</div>
+          <span class="day-hotel">Bund · Wukang · PhotoWith</span>
+        </div>
+        <div class="cand-grid">
+          ${PHOTOGRAPHERS_10.map(
+            (ph) => `
+            <div class="cand-card">
+              <div>
+                <div class="cand-title">${ph.name}</div>
+                <div class="cand-sub">${ph.price} · ${ph.contact}</div>
+                <div class="cand-note" style="margin-top:4px">${ph.note}</div>
+              </div>
+              <div class="place-actions">
+                <button class="btn-sm" onclick="quickReserveCandidate('${ph.name.replace(/'/g, "")}', 'Show / Ticket', '${ph.price} · ${ph.contact}')">+ Reserve</button>
+                <a class="btn-sm" href="${ph.url}" target="_blank" rel="noopener">Link ↗</a>
+              </div>
+            </div>`
+          ).join("")}
+        </div>
+      </div>`);
+  }
+
+  if (candFilter === "all" || candFilter === "apps") {
+    sections.push(`
+      <div class="day-card">
+        <div class="day-hdr">
+          <div class="day-title">Essential Shanghai Apps &amp; VPN / eSIM</div>
+          <span class="day-hotel">Install Before Departure</span>
+        </div>
+        <div class="cand-grid">
+          ${APPS_AND_VPN.map(
+            (a) => `
+            <div class="cand-card">
+              <div>
+                <div class="cand-title">${a.name}</div>
+                <div class="cand-sub">${a.cat}</div>
+                <div class="cand-note" style="margin-top:4px">${a.note}</div>
+              </div>
+            </div>`
+          ).join("")}
+        </div>
+      </div>`);
+  }
+
+  if (candFilter === "all" || candFilter === "dining") {
+    sections.push(`
+      <div class="day-card">
+        <div class="day-hdr">
+          <div class="day-title">Bars, Restaurants &amp; Spa Needing Reservation</div>
+          <span class="day-hotel">${BOOKING_DINING.length} Priority Spots</span>
+        </div>
+        <div class="cand-grid">
+          ${BOOKING_DINING.map((b) => {
+            const p = DATA.places.find((x) => x.id === b.pid);
+            if (!p) return "";
+            const resCat = p.cat === "bar" ? "Bar / Café" : p.cat === "shop" ? "Hair & Makeup" : "Restaurant";
+            return `
+            <div class="cand-card">
+              <div>
+                <div class="cand-top">
+                  <div class="cand-title">#${p.id} ${p.name} (${p.zhName})</div>
+                  ${byTagHtml(p.by)}
+                </div>
+                <div class="cand-sub">${p.area} · ${b.method}</div>
+                <div class="cand-note" style="margin-top:4px">${b.note}</div>
+              </div>
+              <div class="place-actions">
+                <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+                <button class="btn-sm" onclick="quickReserveCandidate('#${p.id} ${p.name.replace(/'/g, "")}', '${resCat}', '${b.method}')">+ Reserve</button>
+                ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`);
+  }
+
+  el.innerHTML = sections.join("");
+}
+
 function renderDDay() {
   const el = document.getElementById("dday-pill");
   if (!el) return;
@@ -1348,6 +1551,7 @@ async function boot() {
   renderDirectory(list);
   renderRoute();
   renderReservations();
+  renderCandidates();
   renderPhotos();
   renderHistory();
   renderInbox();

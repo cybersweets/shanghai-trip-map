@@ -24,6 +24,7 @@
         <button class="seg-btn active" data-tab="explore">Map &amp; List</button>
         <button class="seg-btn" data-tab="route">Route</button>
         <button class="seg-btn" data-tab="reservations">Reservations</button>
+        <button class="seg-btn" data-tab="candidates">예약 후보</button>
         <button class="seg-btn" data-tab="photos">Photos</button>
         <button class="seg-btn" data-tab="history">History</button>
         <button class="seg-btn" data-tab="inbox">Add Link <span id="inbox-badge" class="badge hidden">0</span></button>
@@ -141,7 +142,23 @@
       <div id="reservations-container" class="route-list"></div>
     </section>
 
-    <!-- TAB 4: PHOTOS -->
+    <!-- TAB 4: 예약 후보 (MAKEUP 20 / PHOTOGRAPHERS 10 / APPS & VPN / BARS & RESTAURANTS) -->
+    <section id="tab-candidates" class="tab-panel">
+      <div class="route-intro">
+        <h2>예약 후보 (Booking Picks)</h2>
+        <p class="muted">Verified 20 Makeup spots, 10 Photographers, Essential Shanghai Apps &amp; VPN, and Bars/Restaurants needing reservation.</p>
+      </div>
+      <div class="filter-pills" id="cand-filter-pills" style="margin-bottom:14px">
+        <button class="pill active" data-cand="all">All</button>
+        <button class="pill" data-cand="makeup">Makeup (20)</button>
+        <button class="pill" data-cand="photo">Photographers (10)</button>
+        <button class="pill" data-cand="apps">Apps &amp; VPN</button>
+        <button class="pill" data-cand="dining">Bars &amp; Restaurants</button>
+      </div>
+      <div id="candidates-container" class="route-list"></div>
+    </section>
+
+    <!-- TAB 5: PHOTOS -->
     <section id="tab-photos" class="tab-panel">
       <div id="photos-container"></div>
     </section>

@@ -3,6 +3,7 @@ const REPO_NAME = "shanghai-trip-map";
 const INBOX_STORAGE_KEY = "shanghai_trip_mobile_inbox_v1";
 const SHARED_DB_URL = "https://textdb.dev/api/data/shanghai_trip_inbox_cybersweets_2026";
 const SHARED_RES_URL = "https://textdb.dev/api/data/shanghai_trip_reservations_cybersweets_2026";
+const SHARED_SCHED_URL = "https://textdb.dev/api/data/shanghai_trip_schedule_cybersweets_2026";
 
 const CAT_COLORS = {
   shop: "#FF2D55",
@@ -31,6 +32,7 @@ let searchQuery = "";
 let remoteIssues = [];
 let sharedNtfyItems = [];
 let reservationsList = [];
+let scheduleMoves = {};
 let detectedWho = "Elin";
 
 function byTagHtml(by) {
@@ -286,7 +288,7 @@ function renderDirectory(list) {
       const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
       return `
-      <div class="place-card ${p.overlap ? "overlap" : ""}">
+      <div class="place-card ${p.overlap ? "overlap" : ""}" data-place-id="${p.id}">
         <div class="place-thumb">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" />` : `<div class="thumb-tea">${p.zhName.split("(")[0]}<br><span style="font-size:9px;opacity:0.7">Milk Tea</span></div>`}</div>
         <div class="place-body">
           <div>
@@ -436,9 +438,121 @@ function legEstimate(a, b) {
   return `택시 약 ${driveMin}분 · ${est.krwText} (${km.toFixed(1)} km)`;
 }
 
+function getEffectiveRoute() {
+  const days = RECOMMENDED_ROUTE.map((d) => ({
+    ...d,
+    stops: d.stops.map((s) => ({ ...s }))
+  }));
+  Object.entries(scheduleMoves).forEach(([pidStr, targetDayIdx]) => {
+    const pid = Number(pidStr);
+    const dIdx = Number(targetDayIdx);
+    if (isNaN(pid) || isNaN(dIdx) || dIdx < 0 || dIdx >= days.length) return;
+    let existingNote = "";
+    days.forEach((d) => {
+      const found = d.stops.find((s) => s.id === pid);
+      if (found && found.note && !existingNote) existingNote = found.note;
+      d.stops = d.stops.filter((s) => s.id !== pid);
+    });
+    days[dIdx].stops.push({ id: pid, note: existingNote || "Moved here" });
+  });
+  return days;
+}
+
+async function fetchScheduleMoves() {
+  try {
+    const res = await fetch(SHARED_SCHED_URL, { cache: "no-store" });
+    if (!res.ok) return;
+    const text = await res.text();
+    if (!text) return;
+    const data = JSON.parse(text);
+    scheduleMoves = data?.moves && typeof data.moves === "object" ? data.moves : {};
+    renderRoute();
+  } catch {}
+}
+
+async function assignPlaceToDay(pid, dayIdx) {
+  try {
+    const current = await fetch(SHARED_SCHED_URL, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => (d?.moves && typeof d.moves === "object" ? d.moves : scheduleMoves))
+      .catch(() => ({ ...scheduleMoves }));
+    if (dayIdx === null) {
+      delete current[String(pid)];
+    } else {
+      current[String(pid)] = dayIdx;
+    }
+    const res = await fetch(SHARED_SCHED_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ moves: current })
+    });
+    if (res.ok) {
+      scheduleMoves = current;
+      renderRoute();
+      document.getElementById("day-modal").classList.add("hidden");
+      showToast(dayIdx === null ? "Reset to default day!" : `Moved to ${RECOMMENDED_ROUTE[dayIdx].day}!`);
+    } else {
+      showToast("Failed to save schedule");
+    }
+  } catch {
+    showToast("Failed to save schedule");
+  }
+}
+
+function openDayModal(pid) {
+  const p = DATA.places.find((x) => x.id === pid);
+  if (!p) return;
+  document.getElementById("dm-place-name").textContent = `#${p.id} ${p.name} (${p.zhName})`;
+  const effective = getEffectiveRoute();
+  const currentDays = new Set();
+  effective.forEach((d, idx) => {
+    if (d.stops.some((s) => s.id === pid)) currentDays.add(idx);
+  });
+  const grid = document.getElementById("dm-days-grid");
+  grid.innerHTML =
+    RECOMMENDED_ROUTE.map(
+      (d, idx) =>
+        `<button class="dm-day-btn ${currentDays.has(idx) ? "active" : ""}" data-day="${idx}">${d.day}<br><span style="font-weight:400;opacity:0.75;font-size:10.5px">${d.title.slice(0, 26)}</span></button>`
+    ).join("") +
+    `<button class="dm-day-btn" data-day="reset" style="grid-column:1/-1;text-align:center">Reset to Default Schedule</button>`;
+
+  grid.querySelectorAll(".dm-day-btn").forEach((btn) => {
+    btn.onclick = () => {
+      const val = btn.dataset.day === "reset" ? null : Number(btn.dataset.day);
+      assignPlaceToDay(pid, val);
+    };
+  });
+  document.getElementById("day-modal").classList.remove("hidden");
+}
+
+function setupLongPress() {
+  let timer = null;
+  const start = (e) => {
+    if (e.target.closest("button, a, input, select, textarea")) return;
+    const card = e.target.closest("[data-place-id]");
+    if (!card) return;
+    const pid = Number(card.dataset.placeId);
+    if (!pid) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (navigator.vibrate) navigator.vibrate(15);
+      openDayModal(pid);
+    }, 450);
+  };
+  const cancel = () => clearTimeout(timer);
+  document.addEventListener("touchstart", start, { passive: true });
+  document.addEventListener("touchend", cancel);
+  document.addEventListener("touchmove", cancel);
+  document.addEventListener("touchcancel", cancel);
+  document.addEventListener("mousedown", start);
+  document.addEventListener("mouseup", cancel);
+  document.addEventListener("mousemove", cancel);
+}
+
 function renderRoute() {
   const el = document.getElementById("route-container");
-  el.innerHTML = RECOMMENDED_ROUTE.map((d, dIdx) => {
+  const effectiveRoute = getEffectiveRoute();
+  el.innerHTML = effectiveRoute.map((d, dIdx) => {
     const baseHotel = dIdx < 4 ? DATA.hotels[0] : DATA.hotels[1];
     let stopsHtml = "";
     if (d.stops.length) {
@@ -452,7 +566,7 @@ function renderRoute() {
           parts.push(`<div class="leg-conn">${fromLabel} · ${legEstimate(prev, p)}</div>`);
         }
         parts.push(`
-          <div class="stop-row ${p.overlap ? "overlap" : ""}">
+          <div class="stop-row ${p.overlap ? "overlap" : ""}" data-place-id="${p.id}">
             <div class="stop-left">
               ${p.img ? `<div class="mini-thumb"><img src="${p.img}" alt="${p.name}" loading="lazy" /></div>` : ""}
               <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
@@ -734,7 +848,7 @@ function renderPhotos() {
           ${items
             .map(
               (p) => `
-            <div class="p-card ${p.overlap ? "overlap" : ""}">
+            <div class="p-card ${p.overlap ? "overlap" : ""}" data-place-id="${p.id}">
               <div class="p-img">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" />` : `<div class="thumb-tea" style="font-size:16px">${p.zhName.split("(")[0]}<br><span style="font-size:11px;opacity:0.7">Chinese Milk Tea</span></div>`}</div>
               <div class="p-meta">
                 <div class="p-ttl">${p.id}. ${p.name}</div>
@@ -1030,6 +1144,11 @@ function setupEvents() {
     document.getElementById("taxi-modal").classList.add("hidden");
   document.querySelector(".modal-backdrop").onclick = () =>
     document.getElementById("taxi-modal").classList.add("hidden");
+  document.getElementById("dm-close").onclick = () =>
+    document.getElementById("day-modal").classList.add("hidden");
+  document.getElementById("dm-backdrop").onclick = () =>
+    document.getElementById("day-modal").classList.add("hidden");
+  setupLongPress();
 
   let metadataTimer = null;
   document.getElementById("raw-link-input").addEventListener("input", (e) => {
@@ -1235,6 +1354,7 @@ async function boot() {
   setupEvents();
   detectUserByIP().then(() => {
     fetchReservations();
+    fetchScheduleMoves();
     fetchRemoteIssues().then(() => autoSyncLocalToServer());
   });
 }

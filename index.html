@@ -253,6 +253,20 @@
     </div>
   </div>
 
+  <!-- Day Assignment Modal (Long-Press) -->
+  <div id="day-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="dm-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <span class="tm-label">ASSIGN TO DAY</span>
+        <button id="dm-close" class="tm-close" aria-label="Close">✕</button>
+      </div>
+      <div class="tm-en" id="dm-place-name" style="color:#1D1D1F;font-size:16px;font-weight:700;"></div>
+      <div class="muted-sm">Choose which day in Route to place this spot (synced live):</div>
+      <div id="dm-days-grid" class="dm-days-grid"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden">Copied!</div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

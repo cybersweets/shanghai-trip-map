@@ -1,7 +1,7 @@
 const REPO_OWNER = "cybersweets";
 const REPO_NAME = "shanghai-trip-map";
 const INBOX_STORAGE_KEY = "shanghai_trip_mobile_inbox_v1";
-const NTFY_TOPIC = "shanghai_trip_inbox_cybersweets_2026";
+const SHARED_DB_URL = "https://textdb.dev/api/data/shanghai_trip_inbox_cybersweets_2026";
 
 const CAT_COLORS = {
   shop: "#FF2D55",
@@ -483,42 +483,44 @@ function saveLocalInbox(items) {
   renderInbox();
 }
 
+async function fetchSharedDbItems() {
+  const res = await fetch(SHARED_DB_URL, { cache: "no-store" });
+  if (!res.ok) return [];
+  const text = await res.text();
+  if (!text) return [];
+  const data = JSON.parse(text);
+  return Array.isArray(data?.items) ? data.items : [];
+}
+
 async function fetchRemoteIssues() {
   try {
-    const [ghRes, ntfyRes] = await Promise.all([
-      fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?state=open&per_page=30`),
-      fetch(`https://ntfy.sh/${NTFY_TOPIC}/json?poll=1&since=all`)
+    const [ghRes, items] = await Promise.all([
+      fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?state=open&per_page=30`).catch(() => null),
+      fetchSharedDbItems().catch(() => [])
     ]);
-    if (ghRes.ok) {
+    if (ghRes && ghRes.ok) {
       remoteIssues = await ghRes.json();
     }
-    if (ntfyRes.ok) {
-      const raw = await ntfyRes.text();
-      const parsed = [];
-      for (const line of raw.trim().split("\n")) {
-        if (!line) continue;
-        try {
-          const evt = JSON.parse(line);
-          if (evt.event === "message" && evt.message) {
-            const item = JSON.parse(evt.message);
-            if (item && item.url) parsed.push(item);
-          }
-        } catch {}
-      }
-      sharedNtfyItems = parsed.reverse();
-    }
+    sharedNtfyItems = items;
     renderInbox();
   } catch {}
 }
 
 async function publishToSharedInbox(item) {
   try {
-    const res = await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+    const current = await fetchSharedDbItems().catch(() => [...sharedNtfyItems]);
+    const exists = current.some((x) => x.url === item.url);
+    const updated = exists ? current : [item, ...current];
+    const res = await fetch(SHARED_DB_URL, {
       method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify(item)
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: updated })
     });
-    return res.ok;
+    if (res.ok) {
+      sharedNtfyItems = updated;
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }
@@ -534,7 +536,6 @@ async function autoSyncLocalToServer() {
   for (const item of pending) {
     const ok = await publishToSharedInbox(item);
     if (ok) {
-      sharedNtfyItems.unshift(item);
       synced++;
     }
   }
@@ -631,7 +632,6 @@ window.sendLocalToServer = async (idx) => {
   if (!item) return;
   const ok = await publishToSharedInbox(item);
   if (ok) {
-    sharedNtfyItems.unshift(item);
     renderInbox();
     showToast("Sent to shared server!");
   } else {
@@ -754,7 +754,6 @@ function setupEvents() {
     saveLocalInbox(items);
     const ok = await publishToSharedInbox(item);
     if (ok) {
-      sharedNtfyItems.unshift(item);
       renderInbox();
       showToast("Saved & Shared Live!");
     } else {
@@ -781,7 +780,6 @@ function setupEvents() {
     for (const item of pending) {
       const ok = await publishToSharedInbox(item);
       if (ok) {
-        sharedNtfyItems.unshift(item);
         sent++;
       }
     }

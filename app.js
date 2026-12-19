@@ -27,6 +27,12 @@ let remoteIssues = [];
 let sharedNtfyItems = [];
 let detectedWho = "Elin";
 
+function byTagHtml(by) {
+  const v = by || "E";
+  const cls = v === "J" ? "by-j" : v === "E·J" ? "by-ej" : "by-e";
+  return `<span class="by-tag ${cls}" title="Added by ${v === "J" ? "Jen" : v === "E·J" ? "Elin & Jen" : "Elin"}">${v}</span>`;
+}
+
 function whoBadge(who) {
   const w = who === "Jen" ? "Jen" : "Elin";
   return `<span class="who-pill ${w === "Jen" ? "jen" : "elin"}">${w === "Jen" ? "Jen 🇸🇬" : "Elin 🇰🇷"}</span>`;
@@ -238,6 +244,7 @@ function renderDirectory(list) {
           <div>
             <div class="place-head">
               <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
+              ${byTagHtml(p.by)}
               <span class="place-title">${p.name}</span>
             </div>
             <div class="place-sub">${p.sub} · ${p.area}</div>
@@ -258,29 +265,28 @@ function renderDirectory(list) {
 const RECOMMENDED_ROUTE = [
   {
     day: "Day 1 · Dec 25",
-    title: "Arrival, The Bund & Must-Eat Day",
+    title: "Solo Arrival (Elin Only · Jen Arrives Late)",
     hotel: "H1 · Intercity Lujiazui",
     stops: [
-      { id: 19, note: "Lujiazui · near H1" },
-      { id: 23, note: "Lunch (Must-Eat) · Crab roe noodles (게살 국수)" },
+      { id: 19, note: "Solo · Aurora Museum (near H1)" },
+      { id: 23, note: "Solo Lunch · Crab roe noodles (1인 혼밥 최적)" },
       { id: 35, note: "Post-Lunch Milk Tea · CHAGEE 霸王茶姬 (차지)" },
-      { id: 11, note: "Sichuan Mid showroom" },
-      { id: 24, note: "Afternoon snack · Shengjianbao" },
-      { id: 28, note: "Dinner (Must-Eat) · Lamb skewers (양꼬치)" },
-      { id: 29, note: "Post-Dinner Café / Rooftop Bar · EDITION / YONE" }
+      { id: 11, note: "Solo Browse · RENATHING showroom" },
+      { id: 39, note: "Afternoon Solo Café · Remi Coffee & Lumina Bridge" },
+      { id: 24, note: "Solo Light Dinner · Shengjianbao / Xiaolongbao (혼밥)" },
+      { id: 42, note: "Or Solo Peking Duck · Jingyunhua (1인 단품 가능)" }
     ]
   },
   {
     day: "Day 2 · Dec 26",
-    title: "Head Spa, North Bund & Dining Show",
+    title: "Together Day · Head Spa, Bund & Lamb Skewers",
     hotel: "H1 · Intercity Lujiazui",
     stops: [
       { id: 40, note: "Morning · 1:1 Private Head Spa (near H1)" },
       { id: 20, note: "Power Station of Art" },
       { id: 25, note: "Lunch · Hu Gong Guan (The Bund)" },
       { id: 35, note: "Post-Lunch Milk Tea · CHAGEE 霸王茶姬 (차지)" },
-      { id: 39, note: "Afternoon Café · Remi Coffee & Lumina Bridge" },
-      { id: 43, note: "Dinner · Hongdingyan Dining Show" },
+      { id: 28, note: "Dinner (Together) · Lamb skewers (헌지우이치엔 양꼬치)" },
       { id: 30, note: "Night View · Condé Terrace (North Bund)" }
     ]
   },
@@ -307,12 +313,12 @@ const RECOMMENDED_ROUTE = [
     stops: [
       { id: 10, note: "Historic villa" },
       { id: 7, note: "Morning Café · Prada Rong Zhai" },
-      { id: 22, note: "Lunch · Ortensia Michelin 1-star (or #42 Jingyunhua)" },
+      { id: 22, note: "Lunch · Ortensia Michelin 1-star (or #43 Hongdingyan)" },
       { id: 37, note: "Post-Lunch Milk Tea · Molly Tea 茉莉奶白 (모리나이바이)" },
       { id: 2, note: "Jing'an Kerry fragrance" },
       { id: 13, note: "JC Plaza flagship" },
       { id: 14, note: "Department store" },
-      { id: 42, note: "Dinner Option · Jingyunhua Peking Duck (9F)" }
+      { id: 43, note: "Dinner · Hongdingyan Dining Show (or #29 EDITION)" }
     ]
   },
   {
@@ -394,6 +400,7 @@ function renderRoute() {
           <div class="stop-row ${p.overlap ? "overlap" : ""}">
             <div class="stop-left">
               <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
+              ${byTagHtml(p.by)}
               <div class="stop-info">
                 <div class="stop-name">${idx + 1}. ${p.name} <span class="muted-sm">· ${p.area}</span></div>
                 <div class="stop-meta">${p.zhName} · ${p.zhAddress}</div>

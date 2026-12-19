@@ -2,6 +2,7 @@ const REPO_OWNER = "cybersweets";
 const REPO_NAME = "shanghai-trip-map";
 const INBOX_STORAGE_KEY = "shanghai_trip_mobile_inbox_v1";
 const SHARED_DB_URL = "https://textdb.dev/api/data/shanghai_trip_inbox_cybersweets_2026";
+const SHARED_RES_URL = "https://textdb.dev/api/data/shanghai_trip_reservations_cybersweets_2026";
 
 const CAT_COLORS = {
   shop: "#FF2D55",
@@ -25,6 +26,7 @@ let historyWhoFilter = "all";
 let searchQuery = "";
 let remoteIssues = [];
 let sharedNtfyItems = [];
+let reservationsList = [];
 let detectedWho = "Elin";
 
 function byTagHtml(by) {
@@ -482,6 +484,100 @@ function renderRoute() {
         </div>
       </div>`;
   }
+}
+
+const TRIP_DAYS = [
+  { date: "2026-12-25", label: "Dec 25 (Thu) · Arrival (Elin Solo)" },
+  { date: "2026-12-26", label: "Dec 26 (Fri) · Together Day" },
+  { date: "2026-12-27", label: "Dec 27 (Sat)" },
+  { date: "2026-12-28", label: "Dec 28 (Sun)" },
+  { date: "2026-12-29", label: "Dec 29 (Mon) · H1 → H2 Transfer" },
+  { date: "2026-12-30", label: "Dec 30 (Tue)" },
+  { date: "2026-12-31", label: "Dec 31 (Wed) · NYE" },
+  { date: "2027-01-01", label: "Jan 1 (Thu) · Departure" }
+];
+
+async function fetchReservations() {
+  try {
+    const res = await fetch(SHARED_RES_URL, { cache: "no-store" });
+    if (!res.ok) return;
+    const text = await res.text();
+    if (!text) return;
+    const data = JSON.parse(text);
+    reservationsList = Array.isArray(data?.items) ? data.items : [];
+    renderReservations();
+  } catch {}
+}
+
+async function saveReservations(items) {
+  try {
+    const res = await fetch(SHARED_RES_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items })
+    });
+    if (res.ok) {
+      reservationsList = items;
+      renderReservations();
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+window.toggleReservationStatus = async (id) => {
+  const updated = reservationsList.map((r) =>
+    r.id === id ? { ...r, status: r.status === "Confirmed" ? "Pending" : "Confirmed" } : r
+  );
+  const ok = await saveReservations(updated);
+  if (ok) showToast("Reservation status updated!");
+};
+
+window.deleteReservation = async (id) => {
+  const updated = reservationsList.filter((r) => r.id !== id);
+  const ok = await saveReservations(updated);
+  if (ok) showToast("Reservation removed");
+};
+
+function renderReservations() {
+  const el = document.getElementById("reservations-container");
+  if (!el) return;
+  el.innerHTML = TRIP_DAYS.map((day) => {
+    const dayItems = reservationsList
+      .filter((r) => r.date === day.date)
+      .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
+    const rows = dayItems.length
+      ? dayItems
+          .map(
+            (r) => `
+          <div class="stop-row">
+            <div class="stop-left">
+              <span class="res-cat-pill">${r.cat}</span>
+              ${whoBadge(r.addedBy)}
+              <div class="stop-info">
+                <div class="stop-name">${r.time ? r.time + " · " : ""}${r.title}</div>
+                ${r.note ? `<div class="stop-meta">${r.note}</div>` : ""}
+              </div>
+            </div>
+            <div class="place-actions">
+              <button class="res-status ${r.status === "Confirmed" ? "ok" : "pending"}" onclick="toggleReservationStatus('${r.id}')">${r.status === "Confirmed" ? "✓ Confirmed" : "Pending"}</button>
+              <button class="btn-sm" onclick="deleteReservation('${r.id}')">✕</button>
+            </div>
+          </div>`
+          )
+          .join("")
+      : `<div class="muted-sm">No reservations added yet for this day.</div>`;
+    return `
+      <div class="day-card">
+        <div class="day-hdr">
+          <div class="day-title">${day.label}</div>
+          <span class="day-hotel">${dayItems.length} item${dayItems.length === 1 ? "" : "s"}</span>
+        </div>
+        <div class="day-stops">${rows}</div>
+      </div>`;
+  }).join("");
 }
 
 function renderHistory() {
@@ -945,6 +1041,36 @@ function setupEvents() {
     document.getElementById("parsed-preview").classList.add("hidden");
   });
 
+  document.getElementById("res-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const item = {
+      id: "res_" + Date.now(),
+      date: document.getElementById("res-date").value,
+      time: document.getElementById("res-time").value.trim(),
+      cat: document.getElementById("res-cat").value,
+      status: document.getElementById("res-status").value,
+      title: document.getElementById("res-title").value.trim(),
+      note: document.getElementById("res-note").value.trim(),
+      addedBy: detectedWho
+    };
+    const current = await fetch(SHARED_RES_URL, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => (Array.isArray(d?.items) ? d.items : reservationsList))
+      .catch(() => reservationsList);
+    const ok = await saveReservations([...current, item]);
+    if (ok) {
+      e.target.reset();
+      showToast("Reservation saved!");
+    } else {
+      showToast("Failed to save reservation");
+    }
+  });
+
+  document.getElementById("btn-refresh-res").addEventListener("click", async () => {
+    await fetchReservations();
+    showToast("Reservations refreshed!");
+  });
+
   document.querySelectorAll("#history-filter-pills .pill").forEach((p) => {
     p.addEventListener("click", () => {
       document.querySelectorAll("#history-filter-pills .pill").forEach((x) => x.classList.remove("active"));
@@ -1020,11 +1146,15 @@ async function boot() {
   renderMapMarkers(list);
   renderDirectory(list);
   renderRoute();
+  renderReservations();
   renderPhotos();
   renderHistory();
   renderInbox();
   setupEvents();
-  detectUserByIP().then(() => fetchRemoteIssues().then(() => autoSyncLocalToServer()));
+  detectUserByIP().then(() => {
+    fetchReservations();
+    fetchRemoteIssues().then(() => autoSyncLocalToServer());
+  });
 }
 
 boot();

@@ -22,6 +22,7 @@
       <nav class="seg-tabs" role="tablist">
         <button class="seg-btn active" data-tab="explore">Map &amp; List</button>
         <button class="seg-btn" data-tab="route">Route</button>
+        <button class="seg-btn" data-tab="reservations">Reservations</button>
         <button class="seg-btn" data-tab="photos">Photos</button>
         <button class="seg-btn" data-tab="history">History</button>
         <button class="seg-btn" data-tab="inbox">Add Link <span id="inbox-badge" class="badge hidden">0</span></button>
@@ -71,7 +72,71 @@
       <div id="route-container" class="route-list"></div>
     </section>
 
-    <!-- TAB 3: PHOTOS -->
+    <!-- TAB 3: RESERVATIONS (DEC 25 - JAN 1) -->
+    <section id="tab-reservations" class="tab-panel">
+      <div class="inbox-card">
+        <h2>Reservations (Dec 25 – Jan 1)</h2>
+        <p class="muted">Manage hair &amp; makeup, cars/transfers, restaurants, bars, and shows. Synced live for Elin &amp; Jen.</p>
+        <form id="res-form" class="add-form">
+          <div class="form-row">
+            <label class="field">
+              <span>Date</span>
+              <select id="res-date">
+                <option value="2026-12-25">Dec 25 (Thu)</option>
+                <option value="2026-12-26">Dec 26 (Fri)</option>
+                <option value="2026-12-27">Dec 27 (Sat)</option>
+                <option value="2026-12-28">Dec 28 (Sun)</option>
+                <option value="2026-12-29">Dec 29 (Mon)</option>
+                <option value="2026-12-30">Dec 30 (Tue)</option>
+                <option value="2026-12-31">Dec 31 (Wed)</option>
+                <option value="2027-01-01">Jan 1 (Thu)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Time (optional)</span>
+              <input type="text" id="res-time" placeholder="e.g. 18:30" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span>Category</span>
+              <select id="res-cat">
+                <option value="Hair & Makeup">Hair &amp; Makeup / Spa (헤메/스파)</option>
+                <option value="Car / Transfer">Car / Transfer (차량/픽업)</option>
+                <option value="Restaurant">Restaurant (식당)</option>
+                <option value="Bar / Café">Bar / Café (바/카페)</option>
+                <option value="Show / Ticket">Show / Ticket (공연/전시)</option>
+                <option value="Hotel">Hotel / Other (숙소/기타)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="res-status">
+                <option value="Confirmed">Confirmed (예약완료)</option>
+                <option value="Pending">Pending (예약필요)</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span>Place / Item Name</span>
+              <input type="text" id="res-title" placeholder="e.g. Ortensia Dinner, Head Spa, Airport Pickup" required />
+            </label>
+            <label class="field">
+              <span>Note / Booking Info</span>
+              <input type="text" id="res-note" placeholder="e.g. 2 ppl, WeChat #1234" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Add Reservation</button>
+            <button type="button" id="btn-refresh-res" class="btn-secondary">Refresh</button>
+          </div>
+        </form>
+      </div>
+      <div id="reservations-container" class="route-list"></div>
+    </section>
+
+    <!-- TAB 4: PHOTOS -->
     <section id="tab-photos" class="tab-panel">
       <div id="photos-container"></div>
     </section>

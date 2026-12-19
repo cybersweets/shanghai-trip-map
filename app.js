@@ -249,41 +249,47 @@ const RECOMMENDED_ROUTE = [
   },
   {
     day: "Day 2 · Dec 26",
-    title: "Art Museum, The Bund & Sky Bar",
+    title: "Head Spa, North Bund & Dining Show",
     hotel: "H1 · Intercity Lujiazui",
     stops: [
+      { id: 40, note: "Morning · 1:1 Private Head Spa (near H1)" },
       { id: 20, note: "Power Station of Art" },
-      { id: 25, note: "Lunch · The Bund Shanghainese" },
+      { id: 25, note: "Lunch · Hu Gong Guan (The Bund)" },
       { id: 35, note: "Post-Lunch Milk Tea · CHAGEE 霸王茶姬 (차지)" },
-      { id: 30, note: "Evening Café / Bar · North Bund night view" }
+      { id: 39, note: "Afternoon Café · Remi Coffee & Lumina Bridge" },
+      { id: 43, note: "Dinner · Hongdingyan Dining Show" },
+      { id: 30, note: "Night View · Condé Terrace (North Bund)" }
     ]
   },
   {
     day: "Day 3 · Dec 27",
-    title: "Xintiandi & Huaihai Rd Shopping",
+    title: "Jianbing, Xintiandi & Crayfish Night",
     hotel: "H1 · Intercity Lujiazui",
     stops: [
+      { id: 45, note: "Breakfast · Crispy Jianbing (07:30–15:30)" },
       { id: 3, note: "Morning Café & Fragrance · LE LABO" },
       { id: 6, note: "Floral & homeware" },
-      { id: 26, note: "Lunch · Peking duck" },
+      { id: 41, note: "Lunch · Coucou Hotpot (초우초우 훠궈)" },
       { id: 36, note: "Post-Lunch Milk Tea · Ah Ma Handmade 阿嬷手作 (아마수작)" },
       { id: 18, note: "Curated mall" },
       { id: 17, note: "Streetwear flagship" },
-      { id: 16, note: "Leather bags" }
+      { id: 16, note: "Leather bags" },
+      { id: 46, note: "Dinner · Hongkuijia Garlic Crayfish (마늘롱샤)" }
     ]
   },
   {
     day: "Day 4 · Dec 28",
-    title: "Jing'an Heritage & Michelin",
+    title: "Jing'an Heritage & Peking Duck",
     hotel: "H1 · Intercity Lujiazui",
     stops: [
       { id: 10, note: "Historic villa" },
       { id: 7, note: "Morning Café · Prada Rong Zhai" },
-      { id: 22, note: "Lunch · Michelin 1-star dining" },
+      { id: 22, note: "Lunch · Ortensia Michelin 1-star (or #42 Jingyunhua)" },
       { id: 37, note: "Post-Lunch Milk Tea · Molly Tea 茉莉奶白 (모리나이바이)" },
       { id: 2, note: "Jing'an Kerry fragrance" },
       { id: 13, note: "JC Plaza flagship" },
-      { id: 14, note: "Department store" }
+      { id: 14, note: "Department store" },
+      { id: 42, note: "Dinner Option · Jingyunhua Peking Duck (9F)" }
     ]
   },
   {
@@ -315,13 +321,15 @@ const RECOMMENDED_ROUTE = [
   },
   {
     day: "Day 7 · Dec 31",
-    title: "Xinhua Rd Café Walk & NYE",
-    hotel: "H2 · Hyatt Centric (5 min away)",
+    title: "Water Town, Xinhua Rd Cafés & NYE Bund",
+    hotel: "H2 · Hyatt Centric",
     stops: [
-      { id: 33, note: "Morning Café · Park Dimanche coffee" },
-      { id: 32, note: "Afternoon Café · Pincle Coffee" },
+      { id: 44, note: "Morning · Water Town (Panlong / Zhujiajiao)" },
+      { id: 33, note: "Afternoon Café · KAINOS Park Dimanche" },
+      { id: 32, note: "Espresso · Pincle Coffee" },
       { id: 31, note: "Garden Café · Hudec Garden" },
-      { id: 38, note: "Evening Milk Tea · CHAGEE 霸王茶姬 (near H2)" }
+      { id: 47, note: "NYE Dinner · Shanghai Tang Bund-View Peking Duck" },
+      { id: 38, note: "Night Milk Tea · CHAGEE 霸王茶姬 (near H2)" }
     ]
   },
   {
@@ -390,6 +398,50 @@ function renderRoute() {
         <div class="day-stops">${stopsHtml}</div>
       </div>`;
   }).join("");
+
+  const mappedUrls = new Set(
+    DATA.places
+      .map((p) => (p.ig || "").split("?")[0])
+      .filter(Boolean)
+      .concat([
+        "https://www.instagram.com/reel/DgMtJx8RFic/",
+        "https://www.instagram.com/reel/Dg07FweyYuI/",
+        "https://www.instagram.com/reel/DgFNvBERHUv/",
+        "https://www.instagram.com/reel/Dgcm-jESwAI/",
+        "https://www.instagram.com/reel/DgH46nygN9k/",
+        "https://www.instagram.com/reel/DgUvDDEMRyH/",
+        "https://www.instagram.com/reel/Dg1xVSpOe7T/",
+        "https://www.instagram.com/reel/Dg2I29KzuXq/",
+        "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de"
+      ])
+  );
+  const unmappedLive = sharedNtfyItems.filter((x) => !mappedUrls.has((x.url || "").split("?")[0]));
+  if (unmappedLive.length) {
+    el.innerHTML += `
+      <div class="day-card">
+        <div class="day-hdr">
+          <div class="day-title">Newly Uploaded Links (Live)</div>
+          <span class="day-hotel">Auto-synced · ${unmappedLive.length}</span>
+        </div>
+        <div class="day-stops">
+          ${unmappedLive
+            .map(
+              (x) => `
+            <div class="stop-row">
+              <div class="stop-left">
+                <span class="num-badge" style="background:${CAT_COLORS[x.cat] || "#1D1D1F"}">+</span>
+                <div class="stop-info">
+                  <div class="stop-name">${x.name || x.titleGuess || "New Spot"}</div>
+                  ${x.note ? `<div class="stop-note">${x.note}</div>` : ""}
+                </div>
+              </div>
+              <a class="btn-sm" href="${x.url}" target="_blank" rel="noopener">Open ↗</a>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+  }
 }
 
 function renderPhotos() {
@@ -503,6 +555,7 @@ async function fetchRemoteIssues() {
     }
     sharedNtfyItems = items;
     renderInbox();
+    renderRoute();
   } catch {}
 }
 

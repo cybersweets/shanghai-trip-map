@@ -570,6 +570,26 @@ body {
   border-radius: 999px;
   background: #DCFCE7;
   color: #15803D;
+  white-space: nowrap;
+}
+.repeat-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #B45309;
+  white-space: nowrap;
+}
+.tip-box {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #78350F;
 }
 .cand-grid {
   display: grid;

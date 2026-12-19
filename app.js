@@ -29,6 +29,9 @@ let detectedWho = "Elin";
 
 function byTagHtml(by) {
   const v = by || "E";
+  if (v === "AI") {
+    return `<span class="by-tag by-ai" title="Recommended by AI">🤖</span>`;
+  }
   const cls = v === "J" ? "by-j" : v === "E·J" ? "by-ej" : "by-e";
   return `<span class="by-tag ${cls}" title="Added by ${v === "J" ? "Jen" : v === "E·J" ? "Elin & Jen" : "Elin"}">${v}</span>`;
 }

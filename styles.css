@@ -484,6 +484,7 @@ body {
 .by-e { background: #DBEAFE; color: #1D4ED8; }
 .by-j { background: #D1FAE5; color: #047857; }
 .by-ej { background: #FEF3C7; color: #B45309; }
+.by-ai { background: #F3E8FF; color: #7E22CE; }
 .preview-title { font-size: 13px; font-weight: 600; }
 .preview-url { font-size: 11.5px; color: var(--muted); word-break: break-all; }
 

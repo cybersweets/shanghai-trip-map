@@ -541,11 +541,11 @@
       "overlap": false,
       "lat": 31.2368,
       "lng": 121.482,
-      "img": "",
+      "img": "assets/photos/chagee.png",
       "ig": "",
       "zhName": "霸王茶姬(南京东路店)",
       "zhAddress": "上海市黄浦区南京东路步行街",
-      "by": "E"
+      "by": "AI"
     },
     {
       "id": 36,
@@ -556,11 +556,11 @@
       "overlap": false,
       "lat": 31.2195,
       "lng": 121.4748,
-      "img": "",
+      "img": "assets/photos/ahma.jpg",
       "ig": "",
       "zhName": "阿嬷手作(新天地店)",
       "zhAddress": "上海市黄浦区兴业路123弄新天地南里",
-      "by": "E"
+      "by": "AI"
     },
     {
       "id": 37,
@@ -571,11 +571,11 @@
       "overlap": false,
       "lat": 31.2305,
       "lng": 121.4622,
-      "img": "",
+      "img": "assets/photos/mollytea.png",
       "ig": "",
       "zhName": "茉莉奶白(南京西路/张园店)",
       "zhAddress": "上海市静安区南京西路",
-      "by": "E"
+      "by": "AI"
     },
     {
       "id": 38,
@@ -586,11 +586,11 @@
       "overlap": false,
       "lat": 31.2178,
       "lng": 121.4168,
-      "img": "",
+      "img": "assets/photos/chagee.png",
       "ig": "",
       "zhName": "霸王茶姬(长宁来福士店)",
       "zhAddress": "上海市长宁区长宁路1139号来福士广场",
-      "by": "E"
+      "by": "AI"
     },
     {
       "id": 39,

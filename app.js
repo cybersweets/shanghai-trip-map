@@ -327,17 +327,17 @@ const RECOMMENDED_ROUTE = [
   },
   {
     day: "Day 2 · Dec 26",
-    title: "Together Day · Head Spa, Bund & Lamb Skewers",
+    title: "Together Day · Bund, Lamb Skewers & Night Head Spa",
     hotel: "H1 · Intercity Lujiazui",
     stops: [
-      { id: 40, note: "Morning · 1:1 Private Head Spa (near H1)" },
-      { id: 20, note: "Power Station of Art" },
+      { id: 20, note: "Morning · Power Station of Art" },
       { id: 25, note: "Lunch (E·J Both!) · Hu Gong Guan (The Bund)" },
       { id: 35, note: "Post-Lunch Milk Tea · CHAGEE 霸王茶姬 (차지)" },
       { id: 48, note: "Afternoon Snack · Xiandelai Pork Chop Rice Cake" },
       { id: 53, note: "Or Crab Roe Option · Chenglonghang Crab King" },
       { id: 28, note: "Dinner (Together) · Lamb skewers (헌지우이치엔 양꼬치)" },
-      { id: 30, note: "Night View · Condé Terrace (North Bund)" }
+      { id: 30, note: "Night View · Condé Terrace (North Bund)" },
+      { id: 40, note: "Late Evening (예약 마지막 타임) · 1:1 Head Spa (near H1)" }
     ]
   },
   {

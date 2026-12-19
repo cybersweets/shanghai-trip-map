@@ -43,6 +43,32 @@ function whoBadge(who) {
   return `<span class="who-pill ${w === "Jen" ? "jen" : "elin"}">${w === "Jen" ? "Jen 🇸🇬" : "Elin 🇰🇷"}</span>`;
 }
 
+const GUIDE_SUMMARIES = {
+  "https://www.instagram.com/reel/DgMtJx8RFic/": { pid: 25, label: "#25 Hu Gong Guan · The Bund Shanghainese" },
+  "https://www.instagram.com/reel/Dg07FweyYuI/": { pid: 25, label: "The Bund Night Walk · Yu Garden → Nanjing E." },
+  "https://www.instagram.com/reel/DgFNvBERHUv/": { pid: 28, label: "#28 Hen Jiu Yi Qian · Lamb Skewers" },
+  "https://www.instagram.com/reel/Dgcm-jESwAI/": { pid: 14, label: "Red Chamber Cream Blush · Beauty Shopping" },
+  "https://www.instagram.com/reel/DgH46nygN9k/": { pid: 5, label: "Aura Atelier · Custom Niche Perfume" },
+  "https://www.instagram.com/reel/DgUvDDEMRyH/": { pid: 23, label: "Crab Roe Cup Noodles · Convenience Shopping" },
+  "https://www.instagram.com/reel/Dg1xVSpOe7T/": { pid: 26, label: "Food Roundup · Feidachu / Yaya's / Diandoude" },
+  "https://www.instagram.com/reel/Dg2I29KzuXq/": { pid: 46, label: "No-Wait Tips · Hongkuijia / Renheguan / Sijiminfu" },
+  "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de": { pid: 24, label: "Notion Master Guide · Shanghai Food & Amap" }
+};
+
+function resolveLinkSummary(url) {
+  const base = (url || "").split("?")[0];
+  const matched = DATA.places.find((p) => p.ig && p.ig.split("?")[0] === base);
+  if (matched) {
+    return { img: matched.img || "", label: `#${matched.id} ${matched.name} · ${matched.zhName}` };
+  }
+  const g = GUIDE_SUMMARIES[base];
+  if (g) {
+    const p = DATA.places.find((x) => x.id === g.pid);
+    return { img: p?.img || "", label: g.label };
+  }
+  return { img: "", label: "" };
+}
+
 async function detectUserByIP() {
   try {
     const res = await fetch("https://api.country.is/", { cache: "no-store" });
@@ -411,6 +437,7 @@ function renderRoute() {
         parts.push(`
           <div class="stop-row ${p.overlap ? "overlap" : ""}">
             <div class="stop-left">
+              ${p.img ? `<div class="mini-thumb"><img src="${p.img}" alt="${p.name}" loading="lazy" /></div>` : ""}
               <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
               ${byTagHtml(p.by)}
               <div class="stop-info">
@@ -636,13 +663,15 @@ function renderHistory() {
               ? dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
               : "";
           const isMapped = mappedUrls.has((item.url || "").split("?")[0]);
+          const info = resolveLinkSummary(item.url);
           return `
             <div class="stop-row">
               <div class="stop-left">
+                ${info.img ? `<div class="mini-thumb"><img src="${info.img}" alt="" loading="lazy" /></div>` : ""}
                 <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform || "Link"}</span>
                 ${whoBadge(item.addedBy)}
                 <div class="stop-info">
-                  <div class="stop-name">${item.name || item.titleGuess || "Saved Link"} <span class="muted-sm">${timeStr ? "· " + timeStr : ""}</span></div>
+                  <div class="stop-name">${info.label || item.name || item.titleGuess || "Saved Link"} <span class="muted-sm">${timeStr ? "· " + timeStr : ""}</span></div>
                   <div class="stop-meta">${CAT_LABELS[item.cat] || item.cat || ""} · ${isMapped ? "Mapped" : "Live"}</div>
                   ${item.note ? `<div class="stop-note">${item.note}</div>` : ""}
                 </div>
@@ -837,15 +866,19 @@ function renderInbox() {
   const cards = [];
 
   sharedNtfyItems.forEach((item) => {
+    const info = resolveLinkSummary(item.url);
     cards.push(`
       <div class="inbox-item">
-        <div>
-          <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform}</span>
-          ${whoBadge(item.addedBy)}
-          <strong style="margin-left:6px">${item.name || item.titleGuess || "Shared Link"}</strong>
-          <span class="muted-sm"> · ${CAT_LABELS[item.cat] || item.cat} (Shared Live)</span>
-          <div class="preview-url"><a href="${item.url}" target="_blank" rel="noopener">${item.url}</a></div>
-          ${item.note ? `<div class="muted-sm">${item.note}</div>` : ""}
+        <div class="stop-left">
+          ${info.img ? `<div class="mini-thumb"><img src="${info.img}" alt="" loading="lazy" /></div>` : ""}
+          <div>
+            <span class="plat-pill ${item.platform === "Xiaohongshu" ? "xhs" : "ig"}">${item.platform}</span>
+            ${whoBadge(item.addedBy)}
+            <strong style="margin-left:6px">${info.label || item.name || item.titleGuess || "Shared Link"}</strong>
+            <span class="muted-sm"> · ${CAT_LABELS[item.cat] || item.cat} (Shared Live)</span>
+            <div class="preview-url"><a href="${item.url}" target="_blank" rel="noopener">${item.url}</a></div>
+            ${item.note ? `<div class="muted-sm">${item.note}</div>` : ""}
+          </div>
         </div>
         <a class="btn-sm" href="${item.url}" target="_blank" rel="noopener">Open ↗</a>
       </div>`);

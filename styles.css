@@ -504,6 +504,21 @@ body {
   color: var(--text);
   border: 1px solid var(--border);
 }
+.mini-thumb {
+  width: 40px;
+  aspect-ratio: 3 / 4;
+  border-radius: 7px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 .preview-title { font-size: 13px; font-weight: 600; }
 .preview-url { font-size: 11.5px; color: var(--muted); word-break: break-all; }
 

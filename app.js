@@ -64,7 +64,8 @@ const GUIDE_SUMMARIES = {
   "https://www.instagram.com/reel/Dg2I29KzuXq/": { pid: 46, label: "No-Wait Tips · Hongkuijia / Renheguan / Sijiminfu" },
   "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de": { pid: 24, label: "Notion Master Guide · Shanghai Food & Amap" },
   "http://xhslink.com/o/40S8BADJaJQ": { pid: 25, label: "#25 Hu Gong Guan · The Bund (E·J Both Picked!)" },
-  "https://m.dianping.com/shopinfo/G6cfiFJXUPx61kTL": { pid: 55, label: "Dianping Bar/Café Spot (Huaihai / Julu)" }
+  "https://m.dianping.com/shopinfo/G6cfiFJXUPx61kTL": { pid: 55, label: "Dianping Bar/Café Spot (Huaihai / Julu)" },
+  "https://www.instagram.com/reel/Dgzag1oCZtb/": { img: "assets/photos/ig_delivery.jpg", label: "Meituan (美团) Food Delivery Guide · 호텔 배달 팁" }
 };
 
 function resolveLinkSummary(url) {
@@ -75,8 +76,8 @@ function resolveLinkSummary(url) {
   }
   const g = GUIDE_SUMMARIES[base];
   if (g) {
-    const p = DATA.places.find((x) => x.id === g.pid);
-    return { img: p?.img || "", label: g.label };
+    const p = g.pid ? DATA.places.find((x) => x.id === g.pid) : null;
+    return { img: g.img || p?.img || "", label: g.label };
   }
   return { img: "", label: "" };
 }
@@ -664,9 +665,28 @@ function renderRoute() {
         "https://www.instagram.com/reel/Dg2I29KzuXq/",
         "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de",
         "http://xhslink.com/o/40S8BADJaJQ",
-        "https://m.dianping.com/shopinfo/G6cfiFJXUPx61kTL"
+        "https://m.dianping.com/shopinfo/G6cfiFJXUPx61kTL",
+        "https://www.instagram.com/reel/Dgzag1oCZtb/"
       ])
   );
+  const guideCard = `
+    <div class="day-card">
+      <div class="day-hdr">
+        <div class="day-title">Delivery &amp; Travel Tip · 메이투안(美团) 배달</div>
+        <span class="day-hotel">Pre-Trip Setup</span>
+      </div>
+      <div class="stop-row">
+        <div class="stop-left">
+          <div class="mini-thumb"><img src="assets/photos/ig_delivery.jpg" alt="Meituan Delivery" loading="lazy" /></div>
+          <div class="stop-info">
+            <div class="stop-name">상해 호텔 배달 시켜먹기 (메이투안 美团)</div>
+            <div class="stop-meta">한국에서 앱 설치 + 휴대폰 인증 + H1/H2 호텔 중국어 주소 + 알리페이 미리 등록 · 가게 한자 복붙 주문 (로봇 없으면 로비 픽업존 설정)</div>
+          </div>
+        </div>
+        <a class="btn-sm" href="https://www.instagram.com/reel/Dgzag1oCZtb/" target="_blank" rel="noopener">Link ↗</a>
+      </div>
+    </div>`;
+  el.innerHTML = el.innerHTML + guideCard;
   const unmappedLive = sharedNtfyItems.filter((x) => !mappedUrls.has((x.url || "").split("?")[0]));
   if (unmappedLive.length) {
     el.innerHTML += `
@@ -870,7 +890,8 @@ function renderHistory() {
         "https://www.instagram.com/reel/Dg2I29KzuXq/",
         "https://deep-fireplant-a06.notion.site/2fe06f531cf680a1bcd8da1e546a87de",
         "http://xhslink.com/o/40S8BADJaJQ",
-        "https://m.dianping.com/shopinfo/G6cfiFJXUPx61kTL"
+        "https://m.dianping.com/shopinfo/G6cfiFJXUPx61kTL",
+        "https://www.instagram.com/reel/Dgzag1oCZtb/"
       ])
   );
 

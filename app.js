@@ -1651,7 +1651,12 @@ const MAKEUP_20 = [
   { name: "17. 플리즈 중국 메이크업 실사 (⚠️ 선전 위치)", img: "assets/photos/cand_m17.jpg", contact: "17318089306", contactType: "WeChat (선전)", price: "09:00–19:00 (외 +100위안/h) · 1.5~2시간", hygiene: false, badge: "⚠️ 선전(상하이X)", note: "明明化妆造型工作室 (深圳市罗湖区庐山大厦B座20A) — 확인 결과 상하이가 아니라 선전(Shenzhen) 샵!", url: "https://www.instagram.com/p/DhCxXivxIKD/" },
   { name: "18. 샤오창란 (小苍兰 Xiaocanglan)", img: "assets/photos/cand_m18.jpg", contact: "xiaocanglan111", contactType: "Instagram", price: "치파오+헤메 체험 · 약 1.5~2시간", hygiene: false, badge: "", note: "헤메 맛집으로 유명한 치파오/왕홍 체험 샵", url: "https://www.instagram.com/p/DgfeLZxpf4N/" },
   { name: "19. 운지영 한푸사진관 (云栀影 · 예원)", img: "assets/photos/cand_m19.jpg", contact: "shanghai.pick", contactType: "Instagram", price: "치파오+헤메 · 약 1.5~2시간", hygiene: false, badge: "", note: "예원점 치파오걸즈 헤메+스냅 체험", url: "https://www.instagram.com/p/Dgwx4gMzsaj/" },
-  { name: "20. GIANNA 추천 $60 호텔 출장 헤메 (@chu_yan_studio)", img: "assets/photos/cand_m20.jpg", contact: "@chu_yan_studio", contactType: "IG DM", price: "약 $60 (헤어+메이크업) · 약 1.5시간", hygiene: false, badge: "", note: "호텔 방으로 직접 방문 · @chu_yan_studio 인스타 DM 예약", url: "https://www.instagram.com/p/DgEVFSJNzT-/" }
+  { name: "20. GIANNA 추천 $60 호텔 출장 헤메 (@chu_yan_studio)", img: "assets/photos/cand_m20.jpg", contact: "@chu_yan_studio", contactType: "IG DM", price: "약 $60 (헤어+메이크업) · 약 1.5시간", hygiene: false, badge: "", note: "호텔 방으로 직접 방문 · @chu_yan_studio 인스타 DM 예약", url: "https://www.instagram.com/p/DgEVFSJNzT-/" },
+  { name: "21. CY·초안미학 (CY初颜美学 · 한국어/영어 가능)", img: "assets/photos/cand_m21.jpg", contact: "yanyan929273", contactType: "WeChat", price: "스튜디오(푸동 세기대로) & 전지역 출장 · 1.5~2시간", hygiene: false, badge: "★ 한국어 소통", note: "한국어·영어·중국어 상담 가능 (H1 푸동 근처 스튜디오) · 명품 화장품 + 한국 재벌집 딸/도우인 스타일", url: "https://www.instagram.com/p/Da1nUEVv7z8/" },
+  { name: "22. nstmty (징안 난징시루 9.6만 스튜디오)", img: "assets/photos/cand_m22.jpg", contact: "nstmty8", contactType: "WeChat", price: "스튜디오(징안) & 전지역 출장 · 1.5~2시간", hygiene: false, badge: "★ 9.6만 팔로워", note: "난징시루 대형 스튜디오 + 호텔 출장 · '상하이 중녀언니 st 헤메 대성공' 극찬", url: "https://www.instagram.com/p/Dg_2Nrchdhn/" },
+  { name: "23. 95makeup (@makeup40052 · 헤어 기본포함)", img: "assets/photos/cand_m23.jpg", contact: "FYJ9518", contactType: "WeChat", price: "호텔 출장 (헤어스타일링 기본 포함) · Tel 18701819518", hygiene: false, badge: "★ 베스트댓글 원탑", note: "댓글 358개·좋아요 541개 '내가 본 것 중 원탑' · 데일리/도우인/한국/태국풍 다 가능", url: "https://www.instagram.com/p/DfwQK_nz1bs/" },
+  { name: "24. ShanghaiMakeup Pony (@littlepony_lv)", img: "assets/photos/cand_m24.jpg", contact: "18916171170", contactType: "WeChat", price: "상하이 전지역 호텔 출장 · 약 1.5~2시간", hygiene: false, badge: "★ 신규발굴", note: "상하이 전지역 호텔 방 출장 메이크업 · WeChat 18916171170", url: "https://www.instagram.com/p/Dg4Yi3JymLj/" },
+  { name: "25. 아티스트 세븐 Seven (@yangfangqin77)", img: "assets/photos/cand_m25.jpg", contact: "yfq20221109", contactType: "WeChat", price: "출장/스튜디오 (Tel 17521370706) · 약 1.5~2시간", hygiene: false, badge: "★ 신규발굴", note: "중국 현지 아티스트 직통 WeChat yfq20221109 · 깔끔한 아이·베이스 표현", url: "https://www.instagram.com/p/DhLAgxVEtHB/" }
 ];
 
 const PHOTOGRAPHERS_10 = [
@@ -1734,7 +1739,7 @@ function renderCandidates() {
     sections.push(`
       <div class="day-card">
         <div class="day-hdr">
-          <div class="day-title">Hair &amp; Makeup (20 Verified · Repeat &amp; Hygiene First)</div>
+          <div class="day-title">Hair &amp; Makeup (25 Verified · Repeat &amp; Hygiene First)</div>
           <span class="day-hotel">Click WeChat to Copy</span>
         </div>
         <div class="tip-box">

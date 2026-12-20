@@ -285,6 +285,38 @@
     </div>
   </div>
 
+  <!-- Reservation Long-Press Modal (Star + E/J + Speech Bubble Memo) -->
+  <div id="res-action-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="rm-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <span class="tm-label">RESERVATION NOTE &amp; STAR</span>
+        <button id="rm-close" class="tm-close" aria-label="Close">✕</button>
+      </div>
+      <div class="tm-en" id="rm-title" style="color:#1D1D1F;font-size:15px;font-weight:700;"></div>
+      <div class="form-row">
+        <label class="field">
+          <span>Starred</span>
+          <button type="button" id="rm-star-btn" class="btn-secondary">☆ Add Star</button>
+        </label>
+        <label class="field">
+          <span>Owner Badge</span>
+          <select id="rm-owner">
+            <option value="E">E (Elin · Blue)</option>
+            <option value="J">J (Jen · Green)</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>Speech-Bubble Memo (말풍선 메모)</span>
+        <input type="text" id="rm-bubble" placeholder="e.g. 친구(Jen)가 예약해줄 예정 · 20:30" />
+      </label>
+      <div class="tm-actions">
+        <button type="button" id="rm-save" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden">Copied!</div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

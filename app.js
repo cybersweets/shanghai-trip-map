@@ -527,10 +527,37 @@ function openDayModal(pid) {
   document.getElementById("day-modal").classList.remove("hidden");
 }
 
+let activeResId = null;
+let activeResStarred = false;
+
+function openResActionModal(resId) {
+  const r = reservationsList.find((x) => x.id === resId);
+  if (!r) return;
+  activeResId = resId;
+  activeResStarred = !!r.starred;
+  document.getElementById("rm-title").textContent = `${r.time ? r.time + " · " : ""}${r.title}`;
+  const starBtn = document.getElementById("rm-star-btn");
+  starBtn.textContent = activeResStarred ? "★ Starred (Tap to remove)" : "☆ Add Star";
+  starBtn.className = activeResStarred ? "btn-primary" : "btn-secondary";
+  document.getElementById("rm-owner").value = r.starOwner || (r.addedBy === "Jen" ? "J" : "E");
+  document.getElementById("rm-bubble").value = r.bubbleMemo || "";
+  document.getElementById("res-action-modal").classList.remove("hidden");
+}
+
 function setupLongPress() {
   let timer = null;
   const start = (e) => {
     if (e.target.closest("button, a, input, select, textarea")) return;
+    const resCard = e.target.closest("[data-res-id]");
+    if (resCard) {
+      const rid = resCard.dataset.resId;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (navigator.vibrate) navigator.vibrate(15);
+        openResActionModal(rid);
+      }, 450);
+      return;
+    }
     const card = e.target.closest("[data-place-id]");
     if (!card) return;
     const pid = Number(card.dataset.placeId);
@@ -713,23 +740,32 @@ function renderReservations() {
       .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
     const rows = dayItems.length
       ? dayItems
-          .map(
-            (r) => `
-          <div class="stop-row">
+          .map((r) => {
+            const owner = r.starOwner || (r.addedBy === "Jen" ? "J" : "E");
+            const starHtml = r.starred
+              ? `<span class="star-badge">★ <span class="${owner === "J" ? "star-letter-j" : "star-letter-e"}">${owner}</span></span>`
+              : "";
+            const bubbleHtml = r.bubbleMemo
+              ? `<div><span class="speech-bubble">💬 ${r.bubbleMemo}</span></div>`
+              : "";
+            return `
+          <div class="stop-row ${r.starred ? "overlap" : ""}" data-res-id="${r.id}">
             <div class="stop-left">
+              ${starHtml}
               <span class="res-cat-pill">${r.cat}</span>
               ${whoBadge(r.addedBy)}
               <div class="stop-info">
                 <div class="stop-name">${r.time ? r.time + " · " : ""}${r.title}</div>
                 ${r.note ? `<div class="stop-meta">${r.note}</div>` : ""}
+                ${bubbleHtml}
               </div>
             </div>
             <div class="place-actions">
               <button class="res-status ${r.status === "Confirmed" ? "ok" : "pending"}" onclick="toggleReservationStatus('${r.id}')">${r.status === "Confirmed" ? "✓ Confirmed" : "Pending"}</button>
               <button class="btn-sm" onclick="deleteReservation('${r.id}')">✕</button>
             </div>
-          </div>`
-          )
+          </div>`;
+          })
           .join("")
       : `<div class="muted-sm">No reservations added yet for this day.</div>`;
     return `
@@ -1150,6 +1186,35 @@ function setupEvents() {
     document.getElementById("day-modal").classList.add("hidden");
   document.getElementById("dm-backdrop").onclick = () =>
     document.getElementById("day-modal").classList.add("hidden");
+  document.getElementById("rm-close").onclick = () =>
+    document.getElementById("res-action-modal").classList.add("hidden");
+  document.getElementById("rm-backdrop").onclick = () =>
+    document.getElementById("res-action-modal").classList.add("hidden");
+  document.getElementById("rm-star-btn").onclick = () => {
+    activeResStarred = !activeResStarred;
+    const starBtn = document.getElementById("rm-star-btn");
+    starBtn.textContent = activeResStarred ? "★ Starred (Tap to remove)" : "☆ Add Star";
+    starBtn.className = activeResStarred ? "btn-primary" : "btn-secondary";
+  };
+  document.getElementById("rm-save").onclick = async () => {
+    if (!activeResId) return;
+    const owner = document.getElementById("rm-owner").value;
+    const bubble = document.getElementById("rm-bubble").value.trim();
+    const current = await fetch(SHARED_RES_URL, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => (Array.isArray(d?.items) ? d.items : reservationsList))
+      .catch(() => reservationsList);
+    const updated = current.map((r) =>
+      r.id === activeResId ? { ...r, starred: activeResStarred, starOwner: owner, bubbleMemo: bubble } : r
+    );
+    const ok = await saveReservations(updated);
+    if (ok) {
+      document.getElementById("res-action-modal").classList.add("hidden");
+      showToast("Reservation note & star saved!");
+    } else {
+      showToast("Failed to save");
+    }
+  };
   setupLongPress();
 
   let metadataTimer = null;

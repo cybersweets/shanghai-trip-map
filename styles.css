@@ -563,6 +563,46 @@ body {
   -webkit-touch-callout: none;
   user-select: none;
 }
+.star-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #FEF08A;
+  border: 1px solid #FACC15;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #854D0E;
+  flex-shrink: 0;
+}
+.star-badge .star-letter-e { color: #1D4ED8; font-weight: 900; }
+.star-badge .star-letter-j { color: #047857; font-weight: 900; }
+.speech-bubble {
+  position: relative;
+  display: inline-block;
+  margin-top: 5px;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  border: 1px solid #BFDBFE;
+  border-radius: 12px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.speech-bubble::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 12px;
+  width: 8px;
+  height: 8px;
+  background: #EFF6FF;
+  border-left: 1px solid #BFDBFE;
+  border-top: 1px solid #BFDBFE;
+  transform: rotate(45deg);
+}
 .hygiene-pill {
   font-size: 10px;
   font-weight: 700;

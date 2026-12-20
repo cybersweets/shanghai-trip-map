@@ -309,7 +309,8 @@
       "ig": "https://www.instagram.com/p/DZmm2F4D8rI/?img_index=2",
       "zhName": "震旦博物馆 Aurora Museum",
       "zhAddress": "上海市浦东新区富城路99号",
-      "by": "E"
+      "by": "E",
+      "booking": "WeChat / On-site Ticket"
     },
     {
       "id": 20,
@@ -324,7 +325,8 @@
       "ig": "https://www.instagram.com/p/DZmm2F4D8rI/?img_index=2",
       "zhName": "上海当代艺术博物馆(嘉柏丽尔·香奈儿空间)",
       "zhAddress": "上海市黄浦区苗江路678号",
-      "by": "E"
+      "by": "E",
+      "booking": "WeChat Mini Program / On-site"
     },
     {
       "id": 21,
@@ -354,7 +356,8 @@
       "ig": "https://www.instagram.com/p/DZmm2F4D8rI/?img_index=2",
       "zhName": "Ortensia(张园店)",
       "zhAddress": "上海市静安区茂名北路张园",
-      "by": "E"
+      "by": "E",
+      "booking": "Dianping (大众点评) / WeChat"
     },
     {
       "id": 23,
@@ -401,7 +404,8 @@
       "zhName": "沪公馆(外滩店)",
       "zhAddress": "上海市黄浦区外滩",
       "by": "E·J",
-      "overlapReason": "E·J Both ★ (3x)"
+      "overlapReason": "E·J Both ★ (3x)",
+      "booking": "Dianping (大众点评) / Walk-in"
     },
     {
       "id": 26,
@@ -417,7 +421,8 @@
       "zhName": "夜上海 Ye Shanghai(新天地店)",
       "zhAddress": "上海市黄浦区马当路119号新天地南里",
       "by": "E",
-      "overlapReason": "Elin 2x ★"
+      "overlapReason": "Elin 2x ★",
+      "booking": "Dianping (大众点评)"
     },
     {
       "id": 27,
@@ -432,7 +437,8 @@
       "ig": "https://www.instagram.com/reel/DdYvN6Jovy8/",
       "zhName": "HOXA Bistro",
       "zhAddress": "上海市静安区巨鹿路",
-      "by": "E"
+      "by": "E",
+      "booking": "Dianping / Walk-in"
     },
     {
       "id": 28,
@@ -448,7 +454,8 @@
       "zhName": "很久以前羊肉串(南京西路店)",
       "zhAddress": "上海市静安区南京西路",
       "by": "E",
-      "overlapReason": "Elin 3x ★"
+      "overlapReason": "Elin 3x ★",
+      "booking": "WeChat Mini Program (很久以前) 실시간 웨이팅"
     },
     {
       "id": 29,
@@ -464,7 +471,8 @@
       "zhName": "上海艾迪逊酒店 YONE / ROOF",
       "zhAddress": "上海市黄浦区南京东路199号",
       "by": "E",
-      "overlapReason": "Both Lists ★"
+      "overlapReason": "Both Lists ★",
+      "booking": "WeChat / Phone / Walk-in"
     },
     {
       "id": 30,
@@ -479,7 +487,8 @@
       "ig": "https://www.instagram.com/reel/DT5JCnZEpBA/",
       "zhName": "上海海鸥丽晶酒店 Condé Terrace",
       "zhAddress": "上海市虹口区黄浦路60号",
-      "by": "E"
+      "by": "E",
+      "booking": "Hotel Concierge / Walk-in"
     },
     {
       "id": 31,
@@ -630,7 +639,8 @@
       "ig": "https://www.instagram.com/reel/DgXW3AWsQvg/",
       "zhName": "简宜生头皮管理中心(世纪大道店)",
       "zhAddress": "上海市浦东新区潍坊路162号瑞创谷潍坊园403室",
-      "by": "E"
+      "by": "E",
+      "booking": "Instagram DM (@shang_hai_spa)"
     },
     {
       "id": 41,
@@ -645,7 +655,8 @@
       "ig": "https://www.instagram.com/p/DgkMtqKkeQI/",
       "zhName": "凑凑火锅·茶憩(新天地店)",
       "zhAddress": "上海市黄浦区太仓路181弄新天地北里",
-      "by": "E"
+      "by": "E",
+      "booking": "WeChat / Dianping 웨이팅"
     },
     {
       "id": 42,
@@ -660,7 +671,8 @@
       "ig": "https://www.instagram.com/reel/DgxNd4RSRO3/",
       "zhName": "京云华·北京烤鸭(新世界城店)",
       "zhAddress": "上海市黄浦区南京西路2-68号新世界城9楼",
-      "by": "E"
+      "by": "E",
+      "booking": "Walk-in (예약 X)"
     },
     {
       "id": 43,
@@ -675,7 +687,8 @@
       "ig": "https://www.instagram.com/reel/DghcgPxppzV/",
       "zhName": "红鼎艳 Hongdingyan",
       "zhAddress": "上海市虹口区东长治路388号",
-      "by": "E"
+      "by": "E",
+      "booking": "Trip.com / Dianping (다이닝쇼 예약)"
     },
     {
       "id": 44,
@@ -721,7 +734,8 @@
       "zhName": "红盔甲·小龙虾",
       "zhAddress": "上海市黄浦区寿宁路",
       "by": "E",
-      "overlapReason": "Elin 2x ★"
+      "overlapReason": "Elin 2x ★",
+      "booking": "Walk-in (오후 1시 이후 추천) / Dianping"
     },
     {
       "id": 47,
@@ -736,7 +750,8 @@
       "ig": "https://www.instagram.com/reel/DguzclRNcYR/",
       "zhName": "上海滩餐厅(外滩店)",
       "zhAddress": "上海市黄浦区中山东一路外滩",
-      "by": "E"
+      "by": "E",
+      "booking": "Dianping / Phone"
     },
     {
       "id": 48,
@@ -781,7 +796,8 @@
       "img": "assets/photos/xhs_50.jpg",
       "ig": "http://xhslink.com/o/64GBfCAF4J7",
       "zhName": "晟永兴(外滩店)",
-      "zhAddress": "上海市黄浦区中山东一路外滩5号"
+      "zhAddress": "上海市黄浦区中山东一路外滩5号",
+      "booking": "Dianping (大众点评) / Phone"
     },
     {
       "id": 51,
@@ -811,7 +827,8 @@
       "img": "assets/photos/xhs_52.jpg",
       "ig": "http://xhslink.com/o/67LenJiqmRP",
       "zhName": "福1088",
-      "zhAddress": "上海市静安区镇宁路375号"
+      "zhAddress": "上海市静安区镇宁路375号",
+      "booking": "Dianping (大众点评) / Phone (사전 예약)"
     },
     {
       "id": 53,
@@ -826,7 +843,8 @@
       "img": "assets/photos/xhs_53.jpg",
       "ig": "https://m.dianping.com/shopinfo/k7Pe1JvirR84iX0t",
       "zhName": "成隆行·蟹王府(九江路店)",
-      "zhAddress": "上海市黄浦区九江路216号"
+      "zhAddress": "上海市黄浦区九江路216号",
+      "booking": "Dianping (大众点评)"
     },
     {
       "id": 54,
@@ -841,7 +859,8 @@
       "img": "assets/photos/xhs_54.jpg",
       "ig": "https://www.rednote.com/apps/poi-share/detail/42304C4B4C5338473048",
       "zhName": "半醉山岚Bistro·宁式小酒馆(巨鹿花园店)",
-      "zhAddress": "上海市巨鹿路889号18栋"
+      "zhAddress": "上海市巨鹿路889号18栋",
+      "booking": "Dianping / Walk-in"
     },
     {
       "id": 55,
@@ -856,7 +875,8 @@
       "img": "assets/photos/xhs_55.jpg",
       "ig": "https://www.rednote.com/apps/poi-share/detail/42304C325A4334443354",
       "zhName": "芷鹤 Crane by the Reeds",
-      "zhAddress": "上海市湖南街道襄阳北路100号襄北大楼206室"
+      "zhAddress": "上海市湖南街道襄阳北路100号襄北大楼206室",
+      "booking": "Walk-in / WeChat"
     },
     {
       "id": 56,
@@ -871,7 +891,8 @@
       "img": "assets/photos/xhs_56.jpg",
       "ig": "https://www.rednote.com/apps/poi-share/detail/42304C554A43424B5445",
       "zhName": "Bar Minus",
-      "zhAddress": "上海市茂名南路38号"
+      "zhAddress": "上海市茂名南路38号",
+      "booking": "Walk-in / WeChat"
     },
     {
       "id": 57,

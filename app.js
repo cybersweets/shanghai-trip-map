@@ -302,6 +302,7 @@ function renderDirectory(list) {
             </div>
             <div class="place-sub">${p.sub} · ${p.area}</div>
             <div class="place-dist">H1 ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2 ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</div>
+            ${p.booking ? `<div><span class="book-pill">예약: ${p.booking}</span></div>` : ""}
           </div>
           <div class="place-zh">${p.zhName}<br>${p.zhAddress}</div>
           <div class="place-actions">
@@ -621,6 +622,7 @@ function renderRoute() {
               <div class="stop-info">
                 <div class="stop-name">${idx + 1}. ${p.name} <span class="muted-sm">· ${p.area}</span></div>
                 <div class="stop-meta">${p.zhName} · ${p.zhAddress}</div>
+                ${p.booking ? `<div><span class="book-pill">예약: ${p.booking}</span></div>` : ""}
                 ${s.note ? `<div class="stop-note">${s.note}</div>` : ""}
               </div>
             </div>
@@ -752,7 +754,35 @@ window.deleteReservation = async (id) => {
 function renderReservations() {
   const el = document.getElementById("reservations-container");
   if (!el) return;
-  el.innerHTML = TRIP_DAYS.map((day) => {
+  const bookable = DATA.places.filter((p) => p.booking);
+  const guideHtml = bookable.length
+    ? `<div class="day-card">
+        <div class="day-hdr">
+          <div class="day-title">Where to Book (예약처 정리)</div>
+          <span class="day-hotel">${bookable.length} places</span>
+        </div>
+        <div class="day-stops">
+          ${bookable
+            .map(
+              (p) => `
+            <div class="stop-row">
+              <div class="stop-left">
+                <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
+                ${byTagHtml(p.by)}
+                <div class="stop-info">
+                  <div class="stop-name">${p.name} <span class="muted-sm">· ${p.zhName}</span></div>
+                  <div><span class="book-pill">${p.booking}</span></div>
+                </div>
+              </div>
+              <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>`
+    : "";
+
+  el.innerHTML = guideHtml + TRIP_DAYS.map((day) => {
     const dayItems = reservationsList
       .filter((r) => r.date === day.date)
       .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));

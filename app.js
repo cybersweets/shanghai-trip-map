@@ -762,6 +762,15 @@ function renderReservations() {
           <span class="day-hotel">${bookable.length} places</span>
         </div>
         <div class="day-stops">
+          <div class="stop-row overlap">
+            <div class="stop-left">
+              <span class="res-cat-pill">Hair &amp; Makeup</span>
+              <div class="stop-info">
+                <div class="stop-name">상하이 왕홍 메이크업 / 헤메 (Hair &amp; Makeup)</div>
+                <div><span class="book-pill">Trip.com / Klook / 마이리얼트립 ('상하이 왕홍 메이크업' 검색) · 또는 WeChat / 따종디엔핑(妆造·汉服照相)</span></div>
+              </div>
+            </div>
+          </div>
           ${bookable
             .map(
               (p) => `

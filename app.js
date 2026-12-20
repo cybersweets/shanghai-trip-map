@@ -307,7 +307,8 @@ function renderDirectory(list) {
           <div class="place-actions">
             <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
             <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi Card</button>
-            ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Instagram ↗</a>` : ""}
+            <button class="btn-sm" onclick="openDayModal(${p.id})">Day</button>
+            ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
           </div>
         </div>
       </div>`;
@@ -546,36 +547,52 @@ function openResActionModal(resId) {
 
 function setupLongPress() {
   let timer = null;
+  let startX = 0;
+  let startY = 0;
   const start = (e) => {
     if (e.target.closest("button, a, input, select, textarea")) return;
     const resCard = e.target.closest("[data-res-id]");
-    if (resCard) {
-      const rid = resCard.dataset.resId;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (navigator.vibrate) navigator.vibrate(15);
-        openResActionModal(rid);
-      }, 450);
-      return;
-    }
     const card = e.target.closest("[data-place-id]");
-    if (!card) return;
-    const pid = Number(card.dataset.placeId);
-    if (!pid) return;
+    if (!resCard && !card) return;
+    const pt = e.touches ? e.touches[0] : e;
+    startX = pt.clientX;
+    startY = pt.clientY;
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (navigator.vibrate) navigator.vibrate(15);
-      openDayModal(pid);
-    }, 450);
+      if (resCard) openResActionModal(resCard.dataset.resId);
+      else if (card) openDayModal(Number(card.dataset.placeId));
+    }, 420);
   };
-  const cancel = () => clearTimeout(timer);
+  const move = (e) => {
+    if (!timer) return;
+    const pt = e.touches ? e.touches[0] : e;
+    if (Math.hypot(pt.clientX - startX, pt.clientY - startY) > 12) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+  const cancel = () => {
+    clearTimeout(timer);
+    timer = null;
+  };
   document.addEventListener("touchstart", start, { passive: true });
   document.addEventListener("touchend", cancel);
-  document.addEventListener("touchmove", cancel);
+  document.addEventListener("touchmove", move, { passive: true });
   document.addEventListener("touchcancel", cancel);
   document.addEventListener("mousedown", start);
   document.addEventListener("mouseup", cancel);
-  document.addEventListener("mousemove", cancel);
+  document.addEventListener("mousemove", move);
+  document.addEventListener("contextmenu", (e) => {
+    const resCard = e.target.closest("[data-res-id]");
+    const card = e.target.closest("[data-place-id]");
+    if (resCard || card) {
+      e.preventDefault();
+      cancel();
+      if (resCard) openResActionModal(resCard.dataset.resId);
+      else if (card) openDayModal(Number(card.dataset.placeId));
+    }
+  });
 }
 
 function renderRoute() {
@@ -610,7 +627,8 @@ function renderRoute() {
             <div class="place-actions">
               <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
               <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi</button>
-              ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">IG ↗</a>` : ""}
+              <button class="btn-sm" onclick="openDayModal(${p.id})">Day</button>
+              ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
             </div>
           </div>`);
       });
@@ -761,6 +779,7 @@ function renderReservations() {
               </div>
             </div>
             <div class="place-actions">
+              <button class="btn-sm" onclick="openResActionModal('${r.id}')">★ / 💬</button>
               <button class="res-status ${r.status === "Confirmed" ? "ok" : "pending"}" onclick="toggleReservationStatus('${r.id}')">${r.status === "Confirmed" ? "✓ Confirmed" : "Pending"}</button>
               <button class="btn-sm" onclick="deleteReservation('${r.id}')">✕</button>
             </div>
@@ -1730,4 +1749,6 @@ async function boot() {
   });
 }
 
+window.openResActionModal = openResActionModal;
+window.openDayModal = openDayModal;
 boot();

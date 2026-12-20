@@ -614,6 +614,27 @@ body {
   display: inline-block;
   margin-top: 2px;
 }
+.exp-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.exp-stat {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.exp-stat.highlight {
+  background: #1D1D1F;
+  color: #FFFFFF;
+}
+.exp-stat-lbl { font-size: 11px; font-weight: 600; opacity: 0.7; }
+.exp-stat-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+.exp-stat-sub { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+@media (max-width: 780px) {
+  .exp-summary { grid-template-columns: 1fr; }
+}
 .hygiene-pill {
   font-size: 10px;
   font-weight: 700;

@@ -24,6 +24,7 @@
         <button class="seg-btn active" data-tab="explore">Map &amp; List</button>
         <button class="seg-btn" data-tab="route">Route</button>
         <button class="seg-btn" data-tab="reservations">Reservations</button>
+        <button class="seg-btn" data-tab="expenses">Expenses</button>
         <button class="seg-btn" data-tab="candidates">Rsrv Recs</button>
         <button class="seg-btn" data-tab="photos">Photos</button>
         <button class="seg-btn" data-tab="history">History</button>
@@ -140,6 +141,71 @@
         </form>
       </div>
       <div id="reservations-container" class="route-list"></div>
+    </section>
+
+    <!-- TAB: EXPENSES / SETTLEMENT -->
+    <section id="tab-expenses" class="tab-panel">
+      <div id="expenses-summary" class="exp-summary"></div>
+      <div class="inbox-card">
+        <h2>Add Expense (정산 기록)</h2>
+        <p class="muted">Log who paid for what (RMB / KRW / SGD). Auto-calculates 50/50 split live for Elin &amp; Jen.</p>
+        <form id="exp-form" class="add-form">
+          <div class="form-row">
+            <label class="field">
+              <span>Paid By (결제한 사람)</span>
+              <select id="exp-who">
+                <option value="Elin">Elin 🇰🇷</option>
+                <option value="Jen">Jen 🇸🇬</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Date</span>
+              <select id="exp-date">
+                <option value="Pre-Trip">Pre-Trip (사전결제)</option>
+                <option value="2026-12-25">Dec 25 (Thu)</option>
+                <option value="2026-12-26">Dec 26 (Fri)</option>
+                <option value="2026-12-27">Dec 27 (Sat)</option>
+                <option value="2026-12-28">Dec 28 (Sun)</option>
+                <option value="2026-12-29">Dec 29 (Mon)</option>
+                <option value="2026-12-30">Dec 30 (Tue)</option>
+                <option value="2026-12-31">Dec 31 (Wed)</option>
+                <option value="2027-01-01">Jan 1 (Thu)</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>What did you pay for? (결제 내역)</span>
+            <input type="text" id="exp-title" placeholder="e.g. Crab roe noodles, DiDi taxi, Hotel, Head spa" required />
+          </label>
+          <div class="form-row">
+            <label class="field">
+              <span>Amount (금액)</span>
+              <input type="number" step="any" min="0" id="exp-amount" placeholder="e.g. 180 or 35000" required />
+            </label>
+            <label class="field">
+              <span>Currency (통화)</span>
+              <select id="exp-curr">
+                <option value="RMB">RMB ¥ (1¥ ≈ 195원)</option>
+                <option value="KRW">KRW ₩</option>
+                <option value="SGD">SGD S$ (1$ ≈ 1,050원)</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Split Type (정산 방식)</span>
+            <select id="exp-split">
+              <option value="half">Split 50/50 (반반 정산)</option>
+              <option value="for_other">Paid 100% for Other (상대방 대신 결제)</option>
+              <option value="personal">Personal Only (개인 지출 · 정산 제외)</option>
+            </select>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Add Expense</button>
+            <button type="button" id="btn-refresh-exp" class="btn-secondary">Refresh</button>
+          </div>
+        </form>
+      </div>
+      <div id="expenses-list" class="route-list"></div>
     </section>
 
     <!-- TAB 4: RSRV RECS (MAKEUP 20 / PHOTOGRAPHERS 10 / APPS & VPN / BARS & RESTAURANTS) -->

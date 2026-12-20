@@ -4,6 +4,7 @@ const INBOX_STORAGE_KEY = "shanghai_trip_mobile_inbox_v1";
 const SHARED_DB_URL = "https://textdb.dev/api/data/shanghai_trip_inbox_cybersweets_2026";
 const SHARED_RES_URL = "https://textdb.dev/api/data/shanghai_trip_reservations_cybersweets_2026";
 const SHARED_SCHED_URL = "https://textdb.dev/api/data/shanghai_trip_schedule_cybersweets_2026";
+const SHARED_EXP_URL = "https://textdb.dev/api/data/shanghai_trip_expenses_cybersweets_2026";
 
 const CAT_COLORS = {
   shop: "#FF2D55",
@@ -33,6 +34,7 @@ let remoteIssues = [];
 let sharedNtfyItems = [];
 let reservationsList = [];
 let scheduleMoves = {};
+let expensesList = [];
 let candFilter = "all";
 let detectedWho = "Elin";
 
@@ -96,6 +98,8 @@ async function detectUserByIP() {
   }
   const sel = document.getElementById("place-who-input");
   if (sel) sel.value = detectedWho;
+  const expSel = document.getElementById("exp-who");
+  if (expSel) expSel.value = detectedWho;
 }
 
 function haversineKm(lat1, lng1, lat2, lng2) {
@@ -771,6 +775,134 @@ window.deleteReservation = async (id) => {
   if (ok) showToast("Reservation removed");
 };
 
+const CURR_TO_KRW = { KRW: 1, RMB: 195, SGD: 1050 };
+
+function toKrw(amount, curr) {
+  return Math.round((Number(amount) || 0) * (CURR_TO_KRW[curr] || 1));
+}
+
+async function fetchExpenses() {
+  try {
+    const res = await fetch(SHARED_EXP_URL, { cache: "no-store" });
+    if (!res.ok) return;
+    const text = await res.text();
+    if (!text) return;
+    const data = JSON.parse(text);
+    expensesList = Array.isArray(data?.items) ? data.items : [];
+    renderExpenses();
+  } catch {}
+}
+
+async function saveExpenses(items) {
+  try {
+    const res = await fetch(SHARED_EXP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items })
+    });
+    if (res.ok) {
+      expensesList = items;
+      renderExpenses();
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+window.deleteExpense = async (id) => {
+  const current = await fetch(SHARED_EXP_URL, { cache: "no-store" })
+    .then((r) => r.json())
+    .then((d) => (Array.isArray(d?.items) ? d.items : expensesList))
+    .catch(() => expensesList);
+  const ok = await saveExpenses(current.filter((x) => x.id !== id));
+  if (ok) showToast("Expense removed");
+};
+
+function renderExpenses() {
+  const sumEl = document.getElementById("expenses-summary");
+  const listEl = document.getElementById("expenses-list");
+  if (!sumEl || !listEl) return;
+
+  let elinPaidKrw = 0;
+  let jenPaidKrw = 0;
+  let elinOwesJenKrw = 0;
+
+  expensesList.forEach((x) => {
+    const krw = toKrw(x.amount, x.curr);
+    if (x.who === "Elin") elinPaidKrw += krw;
+    else jenPaidKrw += krw;
+
+    if (x.split === "half") {
+      if (x.who === "Elin") elinOwesJenKrw -= krw / 2;
+      else elinOwesJenKrw += krw / 2;
+    } else if (x.split === "for_other") {
+      if (x.who === "Elin") elinOwesJenKrw -= krw;
+      else elinOwesJenKrw += krw;
+    }
+  });
+
+  const net = Math.round(elinOwesJenKrw);
+  let settleMain = "All Settled";
+  let settleSub = "0원";
+  if (net > 50) {
+    settleMain = `Elin → Jen`;
+    settleSub = `약 ${net.toLocaleString()}원 (~${Math.round(net / 195)} RMB)`;
+  } else if (net < -50) {
+    const abs = Math.abs(net);
+    settleMain = `Jen → Elin`;
+    settleSub = `약 ${abs.toLocaleString()}원 (~${Math.round(abs / 195)} RMB)`;
+  }
+
+  sumEl.innerHTML = `
+    <div class="exp-stat">
+      <div class="exp-stat-lbl">Elin 🇰🇷 Paid</div>
+      <div class="exp-stat-val">₩${elinPaidKrw.toLocaleString()}</div>
+      <div class="exp-stat-sub">~${Math.round(elinPaidKrw / 195).toLocaleString()} RMB</div>
+    </div>
+    <div class="exp-stat">
+      <div class="exp-stat-lbl">Jen 🇸🇬 Paid</div>
+      <div class="exp-stat-val">₩${jenPaidKrw.toLocaleString()}</div>
+      <div class="exp-stat-sub">~${Math.round(jenPaidKrw / 195).toLocaleString()} RMB</div>
+    </div>
+    <div class="exp-stat highlight">
+      <div class="exp-stat-lbl">Settlement (정산 결과)</div>
+      <div class="exp-stat-val">${settleMain}</div>
+      <div class="exp-stat-sub">${settleSub}</div>
+    </div>`;
+
+  if (!expensesList.length) {
+    listEl.innerHTML = `<div class="muted">No expenses logged yet. Add what you paid above!</div>`;
+    return;
+  }
+
+  const splitLabels = { half: "50/50", for_other: "100% Other", personal: "Personal" };
+  listEl.innerHTML = expensesList
+    .map((x) => {
+      const krw = toKrw(x.amount, x.curr);
+      const orig =
+        x.curr === "KRW"
+          ? `₩${Number(x.amount).toLocaleString()}`
+          : x.curr === "SGD"
+          ? `S$${Number(x.amount).toLocaleString()}`
+          : `${Number(x.amount).toLocaleString()} RMB`;
+      return `
+      <div class="stop-row">
+        <div class="stop-left">
+          ${whoBadge(x.who)}
+          <span class="res-cat-pill">${splitLabels[x.split] || "50/50"}</span>
+          <div class="stop-info">
+            <div class="stop-name">${x.title}</div>
+            <div class="stop-meta">${x.date} · Paid ${orig} (약 ${krw.toLocaleString()}원)</div>
+          </div>
+        </div>
+        <button class="btn-sm" onclick="deleteExpense('${x.id}')">✕</button>
+      </div>`;
+    })
+    .join("");
+}
+
 function renderReservations() {
   const el = document.getElementById("reservations-container");
   if (!el) return;
@@ -1393,6 +1525,37 @@ function setupEvents() {
     showToast("Reservations refreshed!");
   });
 
+  document.getElementById("exp-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const item = {
+      id: "exp_" + Date.now(),
+      who: document.getElementById("exp-who").value,
+      date: document.getElementById("exp-date").value,
+      title: document.getElementById("exp-title").value.trim(),
+      amount: Number(document.getElementById("exp-amount").value),
+      curr: document.getElementById("exp-curr").value,
+      split: document.getElementById("exp-split").value,
+      createdAt: new Date().toISOString()
+    };
+    const current = await fetch(SHARED_EXP_URL, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => (Array.isArray(d?.items) ? d.items : expensesList))
+      .catch(() => expensesList);
+    const ok = await saveExpenses([item, ...current]);
+    if (ok) {
+      e.target.reset();
+      document.getElementById("exp-who").value = detectedWho;
+      showToast("Expense saved!");
+    } else {
+      showToast("Failed to save expense");
+    }
+  });
+
+  document.getElementById("btn-refresh-exp").addEventListener("click", async () => {
+    await fetchExpenses();
+    showToast("Expenses refreshed!");
+  });
+
   document.querySelectorAll("#cand-filter-pills .pill").forEach((p) => {
     p.addEventListener("click", () => {
       document.querySelectorAll("#cand-filter-pills .pill").forEach((x) => x.classList.remove("active"));
@@ -1785,6 +1948,7 @@ async function boot() {
   renderDirectory(list);
   renderRoute();
   renderReservations();
+  renderExpenses();
   renderCandidates();
   renderPhotos();
   renderHistory();
@@ -1792,6 +1956,7 @@ async function boot() {
   setupEvents();
   detectUserByIP().then(() => {
     fetchReservations();
+    fetchExpenses();
     fetchScheduleMoves();
     fetchRemoteIssues().then(() => autoSyncLocalToServer());
   });

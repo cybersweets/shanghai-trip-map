@@ -1480,7 +1480,7 @@ const MAKEUP_20 = [
   { name: "9. 모하뉴 내돈내산 출장 언니", img: "assets/photos/cand_m9.jpg", contact: "xfkx99", contactType: "WeChat", price: "보증금 200위안 (시안별 상이) · 약 1.5~2시간", hygiene: false, badge: "★ 강추", note: "내돈내산 출장 헤메 대성공 후기", url: "https://www.instagram.com/p/DgsFQEBi2fP/" },
   { name: "10. 하디미 추천 도우인 출장 쌤", img: "assets/photos/cand_m10.jpg", contact: "Xuchen959585", contactType: "WeChat", price: "Tel: 19243040823 · 2인 2~2.5시간", hygiene: false, badge: "", note: "아침에 숙소에서 편하게 받는 도우인 헤메 대성공", url: "https://www.instagram.com/p/DXRT_PIj1w9/" },
   { name: "11. 규찮 추천 헤어 강점 출장 쌤 (소아이 스튜디오)", img: "assets/photos/cand_m11.jpg", contact: "@xiaoai_beauty_studio", contactType: "IG DM", price: "출장 헤메 · 약 1.5~2시간", hygiene: false, badge: "★ 헤어강추", note: "고정댓글 📌 @xiaoai_beauty_studio 인스타 DM 예약 · 수주 서치 후 헤어 실력 보고 선택해 대성공", url: "https://www.instagram.com/p/DhFMQTaowR9/" },
-  { name: "12. 주소현 추천 50분 초고속 금손 쌤", img: "assets/photos/cand_m12.jpg", contact: "zjshhh", contactType: "할인코드", price: "10% 할인 (zjshhh) · 헤메 총 50분 소요", hygiene: false, badge: "★ 50분 초고속", note: "헤메 50분 만에 끝내는 초고속 금손, 시안 맞추고 중간 수정 반영 빠름", url: "https://www.instagram.com/p/Del6HGBD1Sb/" },
+  { name: "12. 주소현 추천 50분 초고속 금손 쌤", img: "assets/photos/cand_m12.jpg", contact: "@zjshhh_ 게시물 댓글 확인 (위챗 예약)", contactType: "Instagram", price: "할인코드 zjshhh (10% 할인) · 헤메 총 50분", hygiene: false, badge: "★ 50분 초고속", note: "샤오홍슈 발품 팔아 위챗 예약 · 댓글에 위챗 ID 기재 (로그인 후 댓글 확인, 시안 수정 반영 빠름)", url: "https://www.instagram.com/p/Del6HGBD1Sb/" },
   { name: "13. 인서 추천 출장 헤메 정리 릴스", img: "assets/photos/cand_m13.jpg", contact: "Xuchen959585", contactType: "WeChat", price: "일상 299 / 화려 369위안 · 2인 2~2.5시간", hygiene: false, badge: "", note: "인생 메컵 후기 · 헤어/메이크업 시안 따로 보내는 꿀팁", url: "https://www.instagram.com/p/DgZevCYyyIA/" },
   { name: "14. 이로영 또 가고싶은 상하이 헤메샵 후기", img: "assets/photos/cand_m14.jpg", contact: "IG 후기", contactType: "Review", price: "헤메샵 · 약 1.5~2시간", hygiene: false, badge: "★ 또가고싶음", note: "실제 고객 후기: '나는 너무 좋았다.. 또 가고싶음' (와우뷰티 쇼핑 동선 추천)", url: "https://www.instagram.com/p/DbQPvgIinWO/" },
   { name: "15. viv 호주 여행객 호텔 출장 헤메 후기", img: "assets/photos/cand_m15.jpg", contact: "IG 후기", contactType: "Review", price: "호텔 출장 · 약 1.5~2시간", hygiene: false, badge: "★ 실후기", note: "외국인 솔로 여행객 호텔 방 출장 메이크업 성공 후기", url: "https://www.instagram.com/p/DgzlFYmAgrl/" },
@@ -1597,7 +1597,7 @@ function renderCandidates() {
                   <div class="cand-note" style="margin-top:4px">${m.note}</div>
                 </div>
                 <div class="place-actions">
-                  ${m.contact && !m.contact.includes("DM") ? `<button class="btn-sm primary" onclick="copyText('${m.contact}', 'Copied ID: ${m.contact}')">Copy ID</button>` : ""}
+                  ${m.contact && !m.contact.includes("DM") && !m.contact.includes(" ") && !m.contact.includes("후기") ? `<button class="btn-sm primary" onclick="copyText('${m.contact}', 'Copied ID: ${m.contact}')">Copy ID</button>` : ""}
                   <a class="btn-sm" href="${m.url}" target="_blank" rel="noopener">Reel ↗</a>
                 </div>
               </div>

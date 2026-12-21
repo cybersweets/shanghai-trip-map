@@ -339,10 +339,11 @@ const RECOMMENDED_ROUTE = [
   },
   {
     day: "Day 2 · Dec 26",
-    title: "Together Day · Bund, Lamb Skewers & Night Head Spa",
+    title: "09:00 Hotel Hair & Makeup · Bund & Lamb Skewers",
     hotel: "H1 · Intercity Lujiazui",
+    customMorning: "09:00 · Hotel Hair & Makeup (Elin & Jen · Jen 예약 완료 ✓)",
     stops: [
-      { id: 20, note: "Morning · Power Station of Art" },
+      { id: 20, note: "After Hair & Makeup · Power Station of Art" },
       { id: 25, note: "Lunch (E·J Both!) · Hu Gong Guan (The Bund)" },
       { id: 35, note: "Post-Lunch Milk Tea · CHAGEE 霸王茶姬 (차지)" },
       { id: 48, note: "Afternoon Snack · Xiandelai Pork Chop Rice Cake" },
@@ -609,6 +610,19 @@ function renderRoute() {
     let stopsHtml = "";
     if (d.stops.length) {
       const parts = [];
+      if (d.customMorning) {
+        parts.push(`
+          <div class="stop-row overlap">
+            <div class="stop-left">
+              <span class="by-tag by-j">J</span>
+              <span class="res-status ok">✓ 09:00</span>
+              <div class="stop-info">
+                <div class="stop-name">${d.customMorning}</div>
+                <div class="stop-meta">H1 IntercityHotel Lujiazui 객실 출장</div>
+              </div>
+            </div>
+          </div>`);
+      }
       d.stops.forEach((s, idx) => {
         const p = DATA.places.find((x) => x.id === s.id);
         if (!p) return;

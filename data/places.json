@@ -2,12 +2,12 @@
   "hotels": [
     {
       "id": "H1",
-      "name": "IntercityHotel Lujiazui Riverside Center",
+      "name": "JOYA Hotel Shanghai Lujiazui",
       "dates": "Dec 25 – Dec 29",
-      "lat": 31.2428,
-      "lng": 121.5085,
-      "zhName": "城际酒店(上海陆家嘴滨江中心店)",
-      "zhAddress": "上海市浦东新区浦东南路/滨江大道中企国际金融中心C座",
+      "lat": 31.2259,
+      "lng": 121.5191,
+      "zhName": "上海陆家嘴禧玥酒店",
+      "zhAddress": "上海市浦东新区浦明路868弄3号楼",
       "area": "Lujiazui · Pudong"
     },
     {

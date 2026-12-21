@@ -158,7 +158,7 @@ function openTaxiModal(item) {
     const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, item.lat, item.lng));
     const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, item.lat, item.lng));
     document.getElementById("tm-dist").textContent =
-      `From H1 Intercity: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · From H2 Hyatt Centric: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})`;
+      `From H1 JOYA Lujiazui: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · From H2 Hyatt Centric: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})`;
   } else {
     document.getElementById("tm-dist").textContent = item.area || "";
   }
@@ -251,7 +251,7 @@ function renderMapMarkers(list) {
   DATA.hotels.forEach((h) => {
     const icon = L.divIcon({
       className: "",
-      html: `<div class="lf-hotel-wrap"><div class="lf-hotel">${h.id} · ${h.id === "H1" ? "Intercity (12/25–29)" : "Hyatt Centric (12/29–1/1)"}</div><div class="lf-hotel-stem"></div><div class="lf-hotel-dot"></div></div>`,
+      html: `<div class="lf-hotel-wrap"><div class="lf-hotel">${h.id} · ${h.id === "H1" ? "JOYA Lujiazui (12/25–29)" : "Hyatt Centric (12/29–1/1)"}</div><div class="lf-hotel-stem"></div><div class="lf-hotel-dot"></div></div>`,
       iconSize: [0, 0],
       iconAnchor: [0, 5]
     });
@@ -326,7 +326,7 @@ const RECOMMENDED_ROUTE = [
   {
     day: "Day 1 · Dec 25",
     title: "Solo Arrival (Elin Only · Jen Arrives Late)",
-    hotel: "H1 · Intercity Lujiazui",
+    hotel: "H1 · JOYA Lujiazui",
     stops: [
       { id: 19, note: "Solo · Aurora Museum (near H1)" },
       { id: 23, note: "Solo Lunch · Crab roe noodles (1인 혼밥 최적)" },
@@ -340,7 +340,7 @@ const RECOMMENDED_ROUTE = [
   {
     day: "Day 2 · Dec 26",
     title: "09:00 Hotel Hair & Makeup · Bund & Lamb Skewers",
-    hotel: "H1 · Intercity Lujiazui",
+    hotel: "H1 · JOYA Lujiazui",
     customMorning: "09:00 · Hotel Hair & Makeup (Elin & Jen · Jen 예약 완료 ✓)",
     stops: [
       { id: 20, note: "After Hair & Makeup · Power Station of Art" },
@@ -356,7 +356,7 @@ const RECOMMENDED_ROUTE = [
   {
     day: "Day 3 · Dec 27",
     title: "Jianbing, Xintiandi & Crayfish Night",
-    hotel: "H1 · Intercity Lujiazui",
+    hotel: "H1 · JOYA Lujiazui",
     stops: [
       { id: 45, note: "Breakfast · Crispy Jianbing (07:30–15:30)" },
       { id: 3, note: "Morning Café & Fragrance · LE LABO" },
@@ -373,7 +373,7 @@ const RECOMMENDED_ROUTE = [
   {
     day: "Day 4 · Dec 28",
     title: "Jing'an Heritage, Michelin & Bund Duck",
-    hotel: "H1 · Intercity Lujiazui",
+    hotel: "H1 · JOYA Lujiazui",
     stops: [
       { id: 10, note: "Historic villa" },
       { id: 7, note: "Morning Café · Prada Rong Zhai" },
@@ -388,7 +388,7 @@ const RECOMMENDED_ROUTE = [
   {
     day: "Day 5 · Dec 29",
     title: "Move to H2 + Julu Rd Bistros & Bars",
-    hotel: "H1 → H2 · Hyatt Centric (8.1 km · 약 9,000원)",
+    hotel: "H1 → H2 · Hyatt Centric (9.6 km · 약 10,000원)",
     stops: [
       { id: 27, note: "Lunch · HOXA Terrace bistro" },
       { id: 34, note: "Post-Lunch Café · ICCF Garden" },
@@ -618,7 +618,7 @@ function renderRoute() {
               <span class="res-status ok">✓ 09:00</span>
               <div class="stop-info">
                 <div class="stop-name">${d.customMorning}</div>
-                <div class="stop-meta">H1 IntercityHotel Lujiazui 객실 출장</div>
+                <div class="stop-meta">H1 JOYA Hotel Lujiazui 객실 출장</div>
               </div>
             </div>
           </div>`);

@@ -1674,16 +1674,16 @@ const MAKEUP_20 = [
 ];
 
 const PHOTOGRAPHERS_10 = [
-  { name: "1. 👩 KARI 재방문 와이탄 여성 작가", img: "assets/photos/cand_p2.jpg", contact: "IG 고정댓글", price: "현장/사전 문의", badge: "★ 1년만에 재방문", note: "100만뷰 화제의 와이탄 여성 소녀 작가 · 1년 만에 또 찾아간 기가 막힌 구도 & 친절한 프로", url: "https://www.instagram.com/p/De9BmpQBUVu/" },
-  { name: "2. 👩 Lia 리아 (@aynixil.1205 · 와이탄 여성 작가)", img: "assets/photos/cand_p1.jpg", contact: "@aynixil.1205 (IG DM 예약)", price: "1장 30위안 (보정 포함 · 18~22시)", badge: "★ 여성작가 강추", note: "작가 본인 인스타 @aynixil.1205 DM 예약 필수 · 자세 티칭+감각적 보정+빠른 폰 전송", url: "https://www.instagram.com/p/DgrNQkaSVTO/" },
-  { name: "3. 다람지현 추천 와이탄 1등 작가 (영어 가능)", img: "assets/photos/cand_p4.jpg", contact: "IG DM", price: "1장 25위안 (47장 1,000위안)", badge: "★ 47장 픽", note: "수시간 서치 후 픽! 와이탄 2곳+동방명주 안내, 영어 소통 원활, 위챗 사전예약", url: "https://www.instagram.com/p/DXeLLO3k4gh/" },
-  { name: "4. 해피해일리 추천 와이탄 작가 (한국어 가능)", img: "assets/photos/cand_p5.jpg", contact: "IG DM", price: "장당 결제 (구매 강요 X)", badge: "★ 강추", note: "하트시그널 우열 와이탄 스냅 작가 · 한국어 패치+포즈 티칭+A급 보정", url: "https://www.instagram.com/p/DgkBkttyqz_/" },
-  { name: "5. 👩 Lia 리아 (와이탄 야경 실사 포트폴리오)", img: "assets/photos/cand_p3.jpg", contact: "IG DM", price: "1장 30위안 (보정 포함)", badge: "", note: "와이탄 밤 야경 고객 실제 촬영본 확인 가능", url: "https://www.instagram.com/p/DfjnSSNSKk7/" },
-  { name: "6. 👩 다은 추천 우캉멘션 정식 스냅 (NoPhotoshop)", img: "assets/photos/cand_p6.jpg", contact: "대종디엔핑/위챗", price: "정식 매장 스냅", badge: "★ 단속걱정 X", note: "NoPhotoshop定制旅拍 (兴国路408号2층 R4 · 우캉멘션 바로 앞 정식 허가 매장 스냅)", url: "https://www.instagram.com/p/DfvxAvEBjC2/" },
-  { name: "7. KARI 와이탄 스트릿 스냅 1탄", img: "assets/photos/cand_p7.jpg", contact: "IG 고정댓글", price: "현장/사전 문의", badge: "", note: "동방명주 배경 와이탄 야경 인생샷", url: "https://www.instagram.com/p/DRqrlUjATzK/" },
-  { name: "8. PhotoWith 셀프 스튜디오 (허동구거점)", img: "assets/photos/cand_p8.jpg", contact: "워크인/현장", price: "인화+보정 패키지", badge: "", note: "#10 호둥구거 내 위치 · 실패 없는 빈티지 감성 스튜디오", url: "https://www.instagram.com/p/DaNeYmxTy8E/" },
-  { name: "9. PhotoWith 셀프 스튜디오 (샹양난루점)", img: "assets/photos/cand_p9.jpg", contact: "워크인/현장", price: "인화+보정 패키지", badge: "", note: "연예인·인플루언서 핫플 · 보정 후 즉시 인화", url: "https://www.instagram.com/p/DgM4iqozXnd/" },
-  { name: "10. Kevin Photography (한국어 가능)", img: "assets/photos/cand_p10.jpg", contact: "WeChat 2260028900", price: "1장 6천원대 (선택 구매)", badge: "", note: "우캉멘션·와이탄 · 한국어 소통 가능, 포즈 풀가이드", url: "https://www.instagram.com/p/DcJiLy3JEOh/" }
+  { name: "1. 👩 KARI 재방문 와이탄 여성 작가", img: "assets/photos/cand_p2.jpg", contact: "Bbabai7", contactType: "WeChat", price: "1장 30위안 (10장+1 보너스 · 예약금 별도)", badge: "★ 1년만에 재방문", note: "예약제 필수 · 와이탄 촬영 · WeChat Bbabai7 (중국어 소통 권장)", url: "https://www.instagram.com/p/De9BmpQBUVu/" },
+  { name: "2. 👩 Lia 리아 (@aynixil.1205 · 영어 가능)", img: "assets/photos/cand_p1.jpg", contact: "l-1xy25", contactType: "WeChat / IG DM", price: "1장 30위안 (보정 포함 · 18~22시)", badge: "★ 영어가능 · 강추", note: "WeChat l-1xy25 또는 @aynixil.1205 (2일 전 예약) · 와이탄 & 우캉 둘 다 가능 · 영어 잘함", url: "https://www.instagram.com/p/DgrNQkaSVTO/" },
+  { name: "3. 다람지현 추천 와이탄 1등 작가 (영어 가능)", img: "assets/photos/cand_p4.jpg", contact: "@daramji_hyun (팔로우 후 DM 확인)", contactType: "Instagram", price: "와이탄 25위안 (47장 1,000위안) / 우캉 30위안", badge: "★ 47장 픽", note: "와이탄 2곳+동방명주 안내, 영어 소통 원활 · @daramji_hyun 댓글/DM", url: "https://www.instagram.com/p/DXeLLO3k4gh/" },
+  { name: "4. 해피해일리 추천 와이탄 작가 (한국어 가능)", img: "assets/photos/cand_p5.jpg", contact: "@sisun_by_stella (팔로우 후 DM 확인)", contactType: "Instagram", price: "장당 결제 (구매 강요 X)", badge: "★ 강추", note: "하트시그널 우열 와이탄 스냅 작가 · 한국어 패치+포즈 티칭+A급 보정", url: "https://www.instagram.com/p/DgkBkttyqz_/" },
+  { name: "5. 👩 Lia 리아 (와이탄 야경 실사 포트폴리오)", img: "assets/photos/cand_p3.jpg", contact: "l-1xy25", contactType: "WeChat / IG DM", price: "1장 30위안 (보정 포함)", badge: "", note: "WeChat l-1xy25 · @aynixil.1205 와이탄 밤 야경 실제 촬영본", url: "https://www.instagram.com/p/DfjnSSNSKk7/" },
+  { name: "6. 👩 다은 추천 우캉멘션 정식 스냅 (NoPhotoshop)", img: "assets/photos/cand_p6.jpg", contact: "1528536675", contactType: "WeChat", price: "1장 30위안 (정식 매장 · 09~18시)", badge: "★ 단속걱정 X", note: "WeChat: 1528536675 (@jacksonliu0726) / SHIQI991005 (카톡 Seventeen1799) / 47585 (영어유창) · 兴国路408号 2F R4", url: "https://www.instagram.com/p/DfvxAvEBjC2/" },
+  { name: "7. KARI 와이탄 스트릿 스냅 1탄", img: "assets/photos/cand_p7.jpg", contact: "Bbabai7", contactType: "WeChat", price: "1장 30위안 / 4장 100위안 (예약 문의)", badge: "", note: "고정댓글 확인 WeChat Bbabai7 · 동방명주 배경 와이탄 야경 인생샷", url: "https://www.instagram.com/p/DRqrlUjATzK/" },
+  { name: "8. PhotoWith 셀프 스튜디오 (허동구거점)", img: "assets/photos/cand_p8.jpg", contact: "워크인/현장", contactType: "Walk-in", price: "인화+보정 패키지", badge: "", note: "#10 호둥구거 내 위치 · 실패 없는 빈티지 감성 스튜디오", url: "https://www.instagram.com/p/DaNeYmxTy8E/" },
+  { name: "9. PhotoWith 셀프 스튜디오 (샹양난루점)", img: "assets/photos/cand_p9.jpg", contact: "워크인/현장", contactType: "Walk-in", price: "인화+보정 패키지", badge: "", note: "연예인·인플루언서 핫플 · 보정 후 즉시 인화", url: "https://www.instagram.com/p/DgM4iqozXnd/" },
+  { name: "10. Kevin Photography (한국어 가능)", img: "assets/photos/cand_p10.jpg", contact: "2260028900", contactType: "WeChat", price: "1장 6천원대 (선택 구매)", badge: "", note: "우캉멘션·와이탄 · 한국어 소통 가능, 포즈 풀가이드", url: "https://www.instagram.com/p/DcJiLy3JEOh/" }
 ];
 
 const APPS_AND_VPN = [
@@ -1811,6 +1811,7 @@ function renderCandidates() {
                   <div class="cand-note" style="margin-top:4px">${ph.note}</div>
                 </div>
                 <div class="place-actions">
+                  ${ph.contact && !ph.contact.includes(" ") && !ph.contact.includes("/") ? `<button class="btn-sm primary" onclick="copyText('${ph.contact}', 'Copied ID: ${ph.contact}')">Copy ID</button>` : ""}
                   <a class="btn-sm" href="${ph.url}" target="_blank" rel="noopener">Link ↗</a>
                 </div>
               </div>

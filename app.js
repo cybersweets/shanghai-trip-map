@@ -227,6 +227,53 @@ function initMap() {
   markersLayer = L.layerGroup().addTo(map);
 }
 
+const FAMOUS_FOR_EN = {
+  10: "Historic 1920s villa courtyard & vintage PhotoWith self-studio (IG photo spot)",
+  7: "Prada heritage mansion, art exhibition & upscale café (IG aesthetic architecture)",
+  22: "Michelin 1-star French-Japanese fine dining inside Zhangyuan",
+  37: "Signature floral jasmine & white-tea milk tea (viral Chinese tea brand)",
+  2: "Modern Chinese niche perfume house with sculptural dark interior",
+  13: "Signature ribbon-aesthetic Shanghai designer flagship at JC Plaza",
+  14: "Curated luxury & trendy Chinese/K-beauty department store",
+  50: "Michelin-recognized Peking duck & caviar duck skin with Bund view",
+  12: "Curated Chinese indie designer fashion & lifestyle select house",
+  8: "Avant-garde Chinese fashion, ceramics & homeware in a quiet lane",
+  64: "Minimalist multi-brand designer boutique in Jing'an",
+  72: "Chinese quiet-luxury cashmere & silk flagship at Plaza 66",
+  69: "Iconic Hangzhou-born contemporary womenswear flagship",
+  76: "Minimalist high-end sister label of JNBY (clean tailoring)",
+  63: "Trendy multi-brand fashion & accessory park on Huaihai Rd",
+  16: "Viral Chinese minimalist leather bags (cloud & dumpling silhouettes)",
+  68: "Trendy streetwear & celebrity-favorite leather/denim jackets",
+  58: "Viral massive youth streetwear & Y2K fashion megastore",
+  17: "Edgy Chinese streetwear flagship in a historic Huaihai building",
+  71: "Contemporary womenswear & accessories on Huaihai Rd",
+  18: "Youth culture curated mall & LOOKNOW concept store",
+  5: "Cult Chinese woody & tea-inspired niche perfume house in a garden villa",
+  15: "Playful knitwear & denim flagship on Anfu Rd",
+  9: "LEMAIRE's serene Shanghai flagship boutique on Wukang Rd",
+  4: "Personalized souvenir fragrance & scent bar on Wukang Rd",
+  1: "Atmospheric Chinese niche perfume house on Taiyuan Rd"
+};
+
+function getNearbySkyOptions(todayStops) {
+  if (!todayStops.length) return [];
+  const todayIds = new Set(todayStops.map((p) => p.id));
+  const xintiandiIds = new Set([3, 6, 26, 41, 61, 67]);
+  return DATA.places
+    .filter((p) => {
+      if (p.cat !== "shop" || todayIds.has(p.id) || xintiandiIds.has(p.id)) return false;
+      if ((p.area || "").toLowerCase().includes("xintiandi")) return false;
+      const minDist = Math.min(...todayStops.map((t) => haversineKm(t.lat, t.lng, p.lat, p.lng)));
+      return minDist <= 1.6;
+    })
+    .sort((a, b) => {
+      const da = Math.min(...todayStops.map((t) => haversineKm(t.lat, t.lng, a.lat, a.lng)));
+      const db = Math.min(...todayStops.map((t) => haversineKm(t.lat, t.lng, b.lat, b.lng)));
+      return da - db;
+    });
+}
+
 function getTodayDayIndex() {
   const now = new Date();
   const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -303,27 +350,35 @@ function renderMapMarkers(list) {
   if (activeCat === "today" && activeDayFilter !== null) {
     const dayObj = getEffectiveRoute()[activeDayFilter];
     const stepMap = new Map();
-    (dayObj?.stops || []).forEach((s, idx) => stepMap.set(s.id, idx + 1));
+    const todayPlaces = [];
+    (dayObj?.stops || []).forEach((s, idx) => {
+      stepMap.set(s.id, idx + 1);
+      const found = DATA.places.find((x) => x.id === s.id);
+      if (found) todayPlaces.push(found);
+    });
+    const skyIds = new Set(getNearbySkyOptions(todayPlaces).map((p) => p.id));
     const baseHotel = activeDayFilter < 4 ? DATA.hotels[0] : DATA.hotels[1];
     const routePts = [[baseHotel.lat, baseHotel.lng]];
 
     DATA.places.forEach((p) => {
       const stepNum = stepMap.get(p.id);
       const isToday = Boolean(stepNum);
+      const isSky = !isToday && skyIds.has(p.id);
       const color = CAT_COLORS[p.cat];
+      const pinClass = isToday ? "" : isSky ? "sky" : "dimmed";
       const icon = L.divIcon({
         className: "",
-        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isToday ? "" : "dimmed"}" style="background:${color}">${isToday ? stepNum : p.id}</div>`,
-        iconSize: isToday ? [26, 26] : [20, 20],
-        iconAnchor: isToday ? [13, 13] : [10, 10]
+        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${pinClass}" style="background:${color}">${isToday ? stepNum : p.id}</div>`,
+        iconSize: isToday ? [26, 26] : isSky ? [24, 24] : [20, 20],
+        iconAnchor: isToday ? [13, 13] : isSky ? [12, 12] : [10, 10]
       });
       const h1 = DATA.hotels[0];
       const h2 = DATA.hotels[1];
       const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
-      L.marker([p.lat, p.lng], { icon, zIndexOffset: isToday ? 400 : 10 })
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: isToday ? 400 : isSky ? 250 : 10 })
         .bindPopup(
-          `<b>${isToday ? `Step ${stepNum} · ` : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Link ↗</a>` : ""}</div>`
+          `<b>${isToday ? `Step ${stepNum} · ` : isSky ? "Nearby Option · " : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small>${FAMOUS_FOR_EN[p.id] ? `<br><small style="color:#0369A1"><b>Famous for:</b> ${FAMOUS_FOR_EN[p.id]}</small>` : ""}<br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Link ↗</a>` : ""}</div>`
         )
         .addTo(markersLayer);
     });
@@ -393,6 +448,7 @@ function renderDirectory(list) {
               <span class="place-title">${p.name}</span>
             </div>
             <div class="place-sub">${p.sub} · ${p.area}</div>
+            ${isTodayMode && FAMOUS_FOR_EN[p.id] ? `<div class="famous-line">Famous for (IG): ${FAMOUS_FOR_EN[p.id]}</div>` : ""}
             <div class="place-dist">H1 ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2 ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</div>
             ${p.booking ? `<div><span class="book-pill">예약: ${p.booking}</span></div>` : ""}
           </div>
@@ -407,6 +463,50 @@ function renderDirectory(list) {
       </div>`;
     })
     .join("");
+
+  if (isTodayMode) {
+    const skyOpts = getNearbySkyOptions(list);
+    if (skyOpts.length) {
+      el.innerHTML += `<div style="font-size:15px;font-weight:700;margin:14px 0 4px;color:#0369A1;">Nearby Shopping &amp; Fragrance Options (Sky Blue · No Xintiandi)</div>`;
+      el.innerHTML += skyOpts
+        .map((p) => {
+          const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
+          const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+          return `
+          <div class="place-card sky" data-place-id="${p.id}">
+            <div class="place-thumb">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" />` : `<div class="thumb-tea">${p.zhName.split("(")[0]}<br><span style="font-size:9px;opacity:0.7">Shop</span></div>`}</div>
+            <div class="place-body">
+              <div>
+                <div class="place-head">
+                  <span class="num-badge" style="background:#38BDF8;color:#0C4A6E">${p.id}</span>
+                  ${byTagHtml(p.by)}
+                  <span class="place-title">${p.name}</span>
+                </div>
+                <div class="place-sub">${p.sub} · ${p.area}</div>
+                ${FAMOUS_FOR_EN[p.id] ? `<div class="famous-line">Famous for (IG): ${FAMOUS_FOR_EN[p.id]}</div>` : ""}
+                <div class="place-dist">H1 ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2 ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</div>
+              </div>
+              <div class="place-zh">${p.zhName}<br>${p.zhAddress}</div>
+              <div class="place-actions">
+                <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+                <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi Card</button>
+                <button class="btn-sm" onclick="openDayModal(${p.id})">Day</button>
+                ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
+              </div>
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    el.innerHTML += `
+      <div class="hood-card">
+        <div class="hood-title">Next Neighborhoods for Shopping &amp; Fragrance (After Jing'an · No Xintiandi)</div>
+        <div class="hood-item"><b>1. Julu Rd &amp; Fumin Rd (巨鹿路 · 富民路)</b> — <i>Taxi ~5 min (1.1 km)</i><br>Indie designer boutiques &amp; homeware: <b>#12 LABELHOOD HOUSE</b>, <b>#8 Maison Dongliang</b></div>
+        <div class="hood-item"><b>2. Huaihai Middle Rd (淮海中路)</b> — <i>Taxi ~7 min (1.6 km)</i><br>Bags, streetwear &amp; curated malls: <b>#16 Songmont</b>, <b>#68 SMFK</b>, <b>#58 BASEMENT FG</b>, <b>#17 MASONPRINCE</b>, <b>#18 TX · LOOKNOW</b></div>
+        <div class="hood-item"><b>3. Anfu Rd &amp; Wukang Rd (安福路 · 武康路)</b> — <i>Taxi ~10 min (2.2 km)</i><br>Niche perfumes &amp; flagship boutiques: <b>#5 To Summer (观夏)</b>, <b>#15 Short Sentence</b>, <b>#9 LEMAIRE</b>, <b>#4 Fragrance Diary</b>, <b>#1 Melt Season</b></div>
+      </div>`;
+  }
 }
 
 const RECOMMENDED_ROUTE = [

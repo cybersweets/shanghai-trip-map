@@ -801,6 +801,36 @@ body {
   height: 20px;
   font-size: 9.5px;
 }
+.lf-pin.sky {
+  background: #7DD3FC !important;
+  color: #0C4A6E !important;
+  border: 2px solid #FFFFFF;
+  width: 24px;
+  height: 24px;
+}
+.place-card.sky {
+  background: #F0F9FF;
+  border-color: #BAE6FD;
+}
+.famous-line {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0369A1;
+  background: #E0F2FE;
+  padding: 4px 8px;
+  border-radius: 7px;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+.hood-card {
+  border: 1px solid #BAE6FD;
+  background: #F0F9FF;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-top: 6px;
+}
+.hood-title { font-size: 14px; font-weight: 700; color: #0C4A6E; margin-bottom: 6px; }
+.hood-item { font-size: 12.5px; color: #1E293B; margin-bottom: 5px; line-height: 1.4; }
 .pill-today.active {
   background: #007AFF;
   border-color: #007AFF;

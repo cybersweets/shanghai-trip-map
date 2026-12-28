@@ -852,13 +852,30 @@ body {
   color: #FFFFFF;
   border-color: #007AFF;
 }
+.me-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.me-cone {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  transition: transform 0.12s linear;
+  pointer-events: none;
+}
 .me-dot {
+  position: relative;
   width: 16px;
   height: 16px;
   border-radius: 50%;
   background: #007AFF;
   border: 3px solid #FFFFFF;
-  box-shadow: 0 0 0 6px rgba(0, 122, 255, 0.25);
+  box-shadow: 0 0 0 5px rgba(0, 122, 255, 0.22);
+  z-index: 2;
 }
 .ai-chat-log {
   background: #FFFFFF;

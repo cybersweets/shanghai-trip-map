@@ -30,6 +30,8 @@ let markersLayer = null;
 let meMarker = null;
 let meWatchId = null;
 let myPos = null;
+let myHeading = null;
+let compassStarted = false;
 let activeCat = "all";
 let activeDayFilter = null;
 let historyWhoFilter = "all";
@@ -249,7 +251,38 @@ function wgs84ToGcj02(lat, lng) {
   return [lat + dLat, lng + dLng];
 }
 
+function updateHeadingArrow(deg) {
+  if (deg === null || deg === undefined || isNaN(deg)) return;
+  myHeading = ((deg % 360) + 360) % 360;
+  const cone = document.getElementById("me-cone");
+  if (cone) {
+    cone.style.opacity = "1";
+    cone.style.transform = `rotate(${myHeading}deg)`;
+  }
+}
+
+async function startCompass() {
+  if (compassStarted) return;
+  compassStarted = true;
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const perm = await DeviceOrientationEvent.requestPermission();
+      if (perm !== "granted") return;
+    }
+    const handler = (e) => {
+      if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) {
+        updateHeadingArrow(e.webkitCompassHeading);
+      } else if (typeof e.alpha === "number" && e.alpha !== null) {
+        updateHeadingArrow(360 - e.alpha);
+      }
+    };
+    window.addEventListener("deviceorientationabsolute", handler, true);
+    window.addEventListener("deviceorientation", handler, true);
+  } catch {}
+}
+
 function startLiveLocation(centerOnFix = true) {
+  startCompass();
   if (!navigator.geolocation) {
     showToast("GPS not supported in this browser");
     return;
@@ -268,13 +301,17 @@ function startLiveLocation(centerOnFix = true) {
       if (!meMarker && map) {
         const icon = L.divIcon({
           className: "",
-          html: `<div class="me-dot"></div>`,
-          iconSize: [16, 16],
-          iconAnchor: [8, 8]
+          html: `<div class="me-wrap"><svg id="me-cone" class="me-cone" viewBox="0 0 44 44" style="opacity:${myHeading !== null ? 1 : 0.75}"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#007AFF" stop-opacity="0"/><stop offset="100%" stop-color="#007AFF" stop-opacity="0.55"/></linearGradient></defs><path d="M22 22 L9 3 Q22 -1 35 3 Z" fill="url(#cg)"/><polygon points="22,2 18,9 26,9" fill="#007AFF"/></svg><div class="me-dot"></div></div>`,
+          iconSize: [44, 44],
+          iconAnchor: [22, 22]
         });
         meMarker = L.marker([gLat, gLng], { icon, zIndexOffset: 900 }).bindPopup("<b>My Live Location</b>").addTo(map);
+        if (myHeading !== null) updateHeadingArrow(myHeading);
       } else if (meMarker) {
         meMarker.setLatLng([gLat, gLng]);
+      }
+      if (myHeading === null && typeof pos.coords.heading === "number" && !isNaN(pos.coords.heading)) {
+        updateHeadingArrow(pos.coords.heading);
       }
       if (centerOnFix && !centered && map) {
         map.setView([gLat, gLng], 15, { animate: true });

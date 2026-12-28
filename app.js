@@ -27,6 +27,9 @@ const CAT_LABELS = {
 let DATA = { hotels: [], places: [], homewares: [] };
 let map = null;
 let markersLayer = null;
+let meMarker = null;
+let meWatchId = null;
+let myPos = null;
 let activeCat = "all";
 let activeDayFilter = null;
 let historyWhoFilter = "all";
@@ -216,6 +219,76 @@ window.taxiPlace = (id) => {
   const p = DATA.places.find((x) => x.id === id);
   if (p) openTaxiModal(p);
 };
+
+function wgs84ToGcj02(lat, lng) {
+  if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return [lat, lng];
+  const a = 6378245.0;
+  const ee = 0.00669342162296594323;
+  const tLat = (x, y) => {
+    let r = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    r += ((20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2) / 3;
+    r += ((20 * Math.sin(y * Math.PI) + 40 * Math.sin((y / 3) * Math.PI)) * 2) / 3;
+    r += ((160 * Math.sin((y / 12) * Math.PI) + 320 * Math.sin((y * Math.PI) / 30)) * 2) / 3;
+    return r;
+  };
+  const tLng = (x, y) => {
+    let r = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    r += ((20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2) / 3;
+    r += ((20 * Math.sin(x * Math.PI) + 40 * Math.sin((x / 3) * Math.PI)) * 2) / 3;
+    r += ((150 * Math.sin((x / 12) * Math.PI) + 300 * Math.sin((x / 30) * Math.PI)) * 2) / 3;
+    return r;
+  };
+  let dLat = tLat(lng - 105, lat - 35);
+  let dLng = tLng(lng - 105, lat - 35);
+  const radLat = (lat / 180) * Math.PI;
+  let magic = Math.sin(radLat);
+  magic = 1 - ee * magic * magic;
+  const sqrtMagic = Math.sqrt(magic);
+  dLat = (dLat * 180) / (((a * (1 - ee)) / (magic * sqrtMagic)) * Math.PI);
+  dLng = (dLng * 180) / ((a / sqrtMagic) * Math.cos(radLat) * Math.PI);
+  return [lat + dLat, lng + dLng];
+}
+
+function startLiveLocation(centerOnFix = true) {
+  if (!navigator.geolocation) {
+    showToast("GPS not supported in this browser");
+    return;
+  }
+  const btn = document.getElementById("btn-locate-me");
+  if (btn) btn.classList.add("active");
+  if (meWatchId !== null) {
+    if (centerOnFix && myPos && map) map.setView([myPos.lat, myPos.lng], 15, { animate: true });
+    return;
+  }
+  let centered = false;
+  meWatchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      const [gLat, gLng] = wgs84ToGcj02(pos.coords.latitude, pos.coords.longitude);
+      myPos = { lat: gLat, lng: gLng };
+      if (!meMarker && map) {
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="me-dot"></div>`,
+          iconSize: [16, 16],
+          iconAnchor: [8, 8]
+        });
+        meMarker = L.marker([gLat, gLng], { icon, zIndexOffset: 900 }).bindPopup("<b>My Live Location</b>").addTo(map);
+      } else if (meMarker) {
+        meMarker.setLatLng([gLat, gLng]);
+      }
+      if (centerOnFix && !centered && map) {
+        map.setView([gLat, gLng], 15, { animate: true });
+        centered = true;
+      }
+    },
+    () => {
+      showToast("Please allow location permission");
+      if (btn) btn.classList.remove("active");
+      meWatchId = null;
+    },
+    { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+  );
+}
 
 function initMap() {
   map = L.map("map", { zoomControl: true }).setView([31.2225, 121.448], 13);
@@ -1609,6 +1682,8 @@ function setupEvents() {
     document.getElementById("day-modal").classList.add("hidden");
   document.getElementById("dm-backdrop").onclick = () =>
     document.getElementById("day-modal").classList.add("hidden");
+  const locBtn = document.getElementById("btn-locate-me");
+  if (locBtn) locBtn.onclick = () => startLiveLocation(true);
   document.getElementById("rm-close").onclick = () =>
     document.getElementById("res-action-modal").classList.add("hidden");
   document.getElementById("rm-backdrop").onclick = () =>

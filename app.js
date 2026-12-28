@@ -34,6 +34,7 @@ let myHeading = null;
 let compassStarted = false;
 let activeCat = "all";
 let activeDayFilter = null;
+let tempRecIds = null;
 let historyWhoFilter = "all";
 let searchQuery = "";
 let remoteIssues = [];
@@ -406,8 +407,73 @@ window.focusDayOnMap = (dIdx) => {
   renderDirectory(list);
 };
 
+function getNearbyRecPlaces() {
+  const ref = myPos || DATA.hotels[0];
+  return [...DATA.places]
+    .map((p) => ({ ...p, _km: haversineKm(ref.lat, ref.lng, p.lat, p.lng) }))
+    .sort((a, b) => a._km - b._km)
+    .slice(0, 8);
+}
+
+window.showTempPicksOnMap = (ids) => {
+  tempRecIds = ids;
+  activeCat = "nearby";
+  activeDayFilter = null;
+  document.querySelectorAll("#filter-pills .pill").forEach((x) => x.classList.remove("active"));
+  const nPill = document.getElementById("pill-nearby");
+  if (nPill) nPill.classList.add("active");
+  document.querySelector('.seg-btn[data-tab="explore"]').click();
+  const list = getFilteredPlaces();
+  renderMapMarkers(list);
+  renderDirectory(list);
+  showToast("Showing temporary recommendations on map");
+};
+
 function getFilteredPlaces() {
   const q = searchQuery.trim().toLowerCase();
+  if (activeCat === "nearby") {
+    const base = tempRecIds
+      ? tempRecIds.map((id) => DATA.places.find((p) => p.id === id)).filter(Boolean)
+      : getNearbyRecPlaces();
+    if (!q) return base;
+    return base.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.area.toLowerCase().includes(q) ||
+        p.sub.toLowerCase().includes(q) ||
+        p.zhName.toLowerCase().includes(q) ||
+        p.zhAddress.toLowerCase().includes(q)
+    );
+  }
+  if (activeCat === "nearby") {
+    const recIds = new Set(list.map((p) => p.id));
+    const ref = myPos || DATA.hotels[0];
+    const boundsPts = [[ref.lat, ref.lng]];
+
+    DATA.places.forEach((p) => {
+      const isRec = recIds.has(p.id);
+      const color = CAT_COLORS[p.cat];
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isRec ? "temp-rec" : "dimmed"}" style="background:${color}">${p.id}</div>`,
+        iconSize: isRec ? [28, 28] : [20, 20],
+        iconAnchor: isRec ? [14, 14] : [10, 10]
+      });
+      const estRef = taxiEstimate(haversineKm(ref.lat, ref.lng, p.lat, p.lng));
+      const refLbl = myPos ? "내 위치" : DATA.hotels[0].id;
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: isRec ? 450 : 10 })
+        .bindPopup(
+          `<b>${isRec ? "📍 Nearby Rec · " : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small>${FAMOUS_FOR_EN[p.id] ? `<br><small style="color:#0369A1"><b>Famous for:</b> ${FAMOUS_FOR_EN[p.id]}</small>` : ""}<br><small>${refLbl}에서 ${estRef.km} km (약 ${estRef.min}분 · ${estRef.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Link ↗</a>` : ""}</div>`
+        )
+        .addTo(markersLayer);
+      if (isRec) boundsPts.push([p.lat, p.lng]);
+    });
+    if (boundsPts.length > 1) {
+      map.fitBounds(boundsPts, { padding: [36, 36] });
+    }
+    return;
+  }
+
   if (activeCat === "today" && activeDayFilter !== null) {
     const dayObj = getEffectiveRoute()[activeDayFilter];
     const ordered = (dayObj?.stops || [])
@@ -456,6 +522,35 @@ function renderMapMarkers(list) {
       )
       .addTo(markersLayer);
   });
+
+  if (activeCat === "nearby") {
+    const recIds = new Set(list.map((p) => p.id));
+    const ref = myPos || DATA.hotels[0];
+    const boundsPts = [[ref.lat, ref.lng]];
+
+    DATA.places.forEach((p) => {
+      const isRec = recIds.has(p.id);
+      const color = CAT_COLORS[p.cat];
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isRec ? "temp-rec" : "dimmed"}" style="background:${color}">${p.id}</div>`,
+        iconSize: isRec ? [28, 28] : [20, 20],
+        iconAnchor: isRec ? [14, 14] : [10, 10]
+      });
+      const estRef = taxiEstimate(haversineKm(ref.lat, ref.lng, p.lat, p.lng));
+      const refLbl = myPos ? "내 위치" : DATA.hotels[0].id;
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: isRec ? 450 : 10 })
+        .bindPopup(
+          `<b>${isRec ? "📍 Nearby Rec · " : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small>${FAMOUS_FOR_EN[p.id] ? `<br><small style="color:#0369A1"><b>Famous for:</b> ${FAMOUS_FOR_EN[p.id]}</small>` : ""}<br><small>${refLbl}에서 ${estRef.km} km (약 ${estRef.min}분 · ${estRef.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Link ↗</a>` : ""}</div>`
+        )
+        .addTo(markersLayer);
+      if (isRec) boundsPts.push([p.lat, p.lng]);
+    });
+    if (boundsPts.length > 1) {
+      map.fitBounds(boundsPts, { padding: [36, 36] });
+    }
+    return;
+  }
 
   if (activeCat === "today" && activeDayFilter !== null) {
     const dayObj = getEffectiveRoute()[activeDayFilter];
@@ -1702,7 +1797,11 @@ function renderAiChat() {
         </div>`
         )
         .join("");
-      return `<div class="ai-msg ${m.role}">${m.text}${picksHtml}</div>`;
+      const picksIds = (m.picks || []).map((p) => p.id);
+      const showMapBtn = picksIds.length
+        ? `<div style="margin-top:8px"><button type="button" class="btn-sm primary" onclick="showTempPicksOnMap(${JSON.stringify(picksIds)})">📍 Show These on Map (임시)</button></div>`
+        : "";
+      return `<div class="ai-msg ${m.role}">${m.text}${picksHtml}${showMapBtn}</div>`;
     })
     .join("");
   log.scrollTop = log.scrollHeight;
@@ -1850,9 +1949,17 @@ function setupEvents() {
       p.classList.add("active");
       activeCat = p.dataset.cat;
       if (activeCat === "today") {
+        tempRecIds = null;
         activeDayFilter = getTodayDayIndex();
         p.textContent = `Today (${RECOMMENDED_ROUTE[activeDayFilter].day.split(" · ")[1]})`;
+      } else if (activeCat === "nearby") {
+        tempRecIds = null;
+        activeDayFilter = null;
+        startLiveLocation(false);
+        const tPill = document.getElementById("pill-today");
+        if (tPill) tPill.textContent = `Today (${RECOMMENDED_ROUTE[getTodayDayIndex()].day.split(" · ")[1]})`;
       } else {
+        tempRecIds = null;
         activeDayFilter = null;
         const tPill = document.getElementById("pill-today");
         if (tPill) tPill.textContent = `Today (${RECOMMENDED_ROUTE[getTodayDayIndex()].day.split(" · ")[1]})`;

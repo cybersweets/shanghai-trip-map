@@ -923,6 +923,17 @@ body {
   border-color: #007AFF;
   color: #FFFFFF;
 }
+.pill-nearby.active {
+  background: #FF9500;
+  border-color: #FF9500;
+  color: #FFFFFF;
+}
+.lf-pin.temp-rec {
+  border: 2.5px solid #FF9500;
+  width: 28px;
+  height: 28px;
+  font-size: 11.5px;
+}
 .lf-hotel-wrap {
   display: flex;
   flex-direction: column;

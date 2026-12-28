@@ -302,16 +302,18 @@ function renderMapMarkers(list) {
 
   if (activeCat === "today" && activeDayFilter !== null) {
     const dayObj = getEffectiveRoute()[activeDayFilter];
-    const todayIds = new Set((dayObj?.stops || []).map((s) => s.id));
+    const stepMap = new Map();
+    (dayObj?.stops || []).forEach((s, idx) => stepMap.set(s.id, idx + 1));
     const baseHotel = activeDayFilter < 4 ? DATA.hotels[0] : DATA.hotels[1];
     const routePts = [[baseHotel.lat, baseHotel.lng]];
 
     DATA.places.forEach((p) => {
-      const isToday = todayIds.has(p.id);
+      const stepNum = stepMap.get(p.id);
+      const isToday = Boolean(stepNum);
       const color = CAT_COLORS[p.cat];
       const icon = L.divIcon({
         className: "",
-        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isToday ? "" : "dimmed"}" style="background:${color}">${p.id}</div>`,
+        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isToday ? "" : "dimmed"}" style="background:${color}">${isToday ? stepNum : p.id}</div>`,
         iconSize: isToday ? [26, 26] : [20, 20],
         iconAnchor: isToday ? [13, 13] : [10, 10]
       });
@@ -321,7 +323,7 @@ function renderMapMarkers(list) {
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
       L.marker([p.lat, p.lng], { icon, zIndexOffset: isToday ? 400 : 10 })
         .bindPopup(
-          `<b>${p.id}. ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Link ↗</a>` : ""}</div>`
+          `<b>${isToday ? `Step ${stepNum} · ` : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Link ↗</a>` : ""}</div>`
         )
         .addTo(markersLayer);
     });
@@ -365,16 +367,26 @@ function renderDirectory(list) {
     el.innerHTML = `<div class="muted">No matching places found.</div>`;
     return;
   }
+  const isTodayMode = activeCat === "today" && activeDayFilter !== null;
+  const baseHotel = isTodayMode ? (activeDayFilter < 4 ? h1 : h2) : null;
+  el.style.gridTemplateColumns = isTodayMode ? "1fr" : "";
   el.innerHTML = list
-    .map((p) => {
+    .map((p, idx) => {
       const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
-      return `
+      let legHtml = "";
+      if (isTodayMode) {
+        const prev = idx === 0 ? baseHotel : list[idx - 1];
+        const fromLbl = idx === 0 ? `${baseHotel.id} 출발` : `Step ${idx} → Step ${idx + 1}`;
+        legHtml = `<div class="leg-conn" style="margin:2px 0">${fromLbl} · ${legEstimate(prev, p)}</div>`;
+      }
+      return `${legHtml}
       <div class="place-card ${p.overlap ? "overlap" : ""}" data-place-id="${p.id}">
         <div class="place-thumb">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" />` : `<div class="thumb-tea">${p.zhName.split("(")[0]}<br><span style="font-size:9px;opacity:0.7">${p.cat === "shop" ? "Fashion" : "Milk Tea"}</span></div>`}</div>
         <div class="place-body">
           <div>
             <div class="place-head">
+              ${isTodayMode ? `<span class="res-status ok" style="cursor:default">Step ${idx + 1}</span>` : ""}
               <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
               ${byTagHtml(p.by)}
               ${p.overlapReason ? `<span class="dup-tag">${p.overlapReason}</span>` : ""}
@@ -516,8 +528,8 @@ function legEstimate(a, b) {
   const driveKm = km * 1.28;
   const est = taxiEstimate(km);
   const driveMin = Math.max(4, Math.round(driveKm / 0.35 + 3));
-  if (driveKm <= 1.1) {
-    const walkMin = Math.max(2, Math.round(driveKm * 14));
+  const walkMin = Math.max(2, Math.round(driveKm * 14));
+  if (walkMin <= 10) {
     return `도보 약 ${walkMin}분 (또는 택시 약 ${driveMin}분 · ${est.krwText})`;
   }
   return `택시 약 ${driveMin}분 · ${est.krwText} (${km.toFixed(1)} km)`;

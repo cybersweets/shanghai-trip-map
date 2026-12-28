@@ -5,6 +5,7 @@ const SHARED_DB_URL = "https://textdb.dev/api/data/shanghai_trip_inbox_cyberswee
 const SHARED_RES_URL = "https://textdb.dev/api/data/shanghai_trip_reservations_cybersweets_2026";
 const SHARED_SCHED_URL = "https://textdb.dev/api/data/shanghai_trip_schedule_cybersweets_2026";
 const SHARED_EXP_URL = "https://textdb.dev/api/data/shanghai_trip_expenses_cybersweets_2026";
+const SHARED_SAVED_URL = "https://textdb.dev/api/data/shanghai_trip_saved_spots_cybersweets_2026";
 
 const CAT_COLORS = {
   shop: "#FF2D55",
@@ -42,6 +43,8 @@ let sharedNtfyItems = [];
 let reservationsList = [];
 let scheduleMoves = {};
 let expensesList = [];
+let savedCustomPlaces = [];
+let savedFavoriteIds = new Set();
 let candFilter = "all";
 let detectedWho = "Elin";
 
@@ -429,8 +432,64 @@ window.showTempPicksOnMap = (ids) => {
   showToast("Showing temporary recommendations on map");
 };
 
+async function fetchSavedSpots() {
+  try {
+    const res = await fetch(SHARED_SAVED_URL, { cache: "no-store" });
+    if (!res.ok) return;
+    const text = await res.text();
+    if (!text) return;
+    const data = JSON.parse(text);
+    savedCustomPlaces = Array.isArray(data?.customPlaces) ? data.customPlaces : [];
+    savedFavoriteIds = new Set(Array.isArray(data?.favorites) ? data.favorites : []);
+    savedCustomPlaces.forEach((cp) => {
+      if (!DATA.places.some((p) => p.id === cp.id)) DATA.places.push(cp);
+    });
+    const list = getFilteredPlaces();
+    renderMapMarkers(list);
+    renderDirectory(list);
+  } catch {}
+}
+
+async function persistSavedSpots() {
+  try {
+    const res = await fetch(SHARED_SAVED_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ customPlaces: savedCustomPlaces, favorites: Array.from(savedFavoriteIds) })
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+window.toggleFavoritePlace = async (id) => {
+  if (savedFavoriteIds.has(id)) savedFavoriteIds.delete(id);
+  else savedFavoriteIds.add(id);
+  const list = getFilteredPlaces();
+  renderDirectory(list);
+  const ok = await persistSavedSpots();
+  showToast(savedFavoriteIds.has(id) ? (ok ? "⭐ Saved for next time!" : "Saved locally") : "Removed from Saved");
+};
+
+function openSaveHereModal() {
+  if (!myPos) {
+    startLiveLocation(true);
+    showToast("Getting your GPS location... tap ⭐ Save Here again once located!");
+    return;
+  }
+  document.getElementById("sh-coords").textContent = `GPS: ${myPos.lat.toFixed(5)}, ${myPos.lng.toFixed(5)}`;
+  document.getElementById("save-here-modal").classList.remove("hidden");
+}
+
 function getFilteredPlaces() {
   const q = searchQuery.trim().toLowerCase();
+  if (activeCat === "saved") {
+    const customIds = new Set(savedCustomPlaces.map((x) => x.id));
+    const base = DATA.places.filter((p) => savedFavoriteIds.has(p.id) || customIds.has(p.id));
+    if (!q) return base;
+    return base.filter((p) => p.name.toLowerCase().includes(q) || p.area.toLowerCase().includes(q));
+  }
   if (activeCat === "nearby") {
     const base = tempRecIds
       ? tempRecIds.map((id) => DATA.places.find((p) => p.id === id)).filter(Boolean)
@@ -662,6 +721,7 @@ function renderDirectory(list) {
             <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
             <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi Card</button>
             <button class="btn-sm" onclick="openDayModal(${p.id})">Day</button>
+            <button class="btn-sm" onclick="toggleFavoritePlace(${p.id})">${savedFavoriteIds.has(p.id) ? "★ Saved" : "☆ Save"}</button>
             ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
           </div>
         </div>
@@ -1987,6 +2047,45 @@ function setupEvents() {
     document.getElementById("day-modal").classList.add("hidden");
   const locBtn = document.getElementById("btn-locate-me");
   if (locBtn) locBtn.onclick = () => startLiveLocation(true);
+  const saveHereBtn = document.getElementById("btn-save-here");
+  if (saveHereBtn) saveHereBtn.onclick = () => openSaveHereModal();
+  const shClose = document.getElementById("sh-close");
+  const shBackdrop = document.getElementById("sh-backdrop");
+  if (shClose) shClose.onclick = () => document.getElementById("save-here-modal").classList.add("hidden");
+  if (shBackdrop) shBackdrop.onclick = () => document.getElementById("save-here-modal").classList.add("hidden");
+  const shForm = document.getElementById("sh-form");
+  if (shForm) {
+    shForm.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!myPos) return;
+      const maxId = DATA.places.reduce((m, p) => Math.max(m, Number(p.id) || 0), 76);
+      const newSpot = {
+        id: maxId + 1,
+        name: document.getElementById("sh-name").value.trim(),
+        sub: document.getElementById("sh-note").value.trim() || "Saved GPS spot",
+        area: "Saved Spot",
+        cat: document.getElementById("sh-cat").value,
+        overlap: false,
+        by: detectedWho === "Jen" ? "J" : "E",
+        lat: Number(myPos.lat.toFixed(6)),
+        lng: Number(myPos.lng.toFixed(6)),
+        img: "",
+        ig: "",
+        zhName: document.getElementById("sh-name").value.trim(),
+        zhAddress: `GPS ${myPos.lat.toFixed(5)}, ${myPos.lng.toFixed(5)}`
+      };
+      savedCustomPlaces.push(newSpot);
+      savedFavoriteIds.add(newSpot.id);
+      DATA.places.push(newSpot);
+      const ok = await persistSavedSpots();
+      document.getElementById("save-here-modal").classList.add("hidden");
+      shForm.reset();
+      const list = getFilteredPlaces();
+      renderMapMarkers(list);
+      renderDirectory(list);
+      showToast(ok ? "⭐ Saved this spot!" : "Saved locally");
+    };
+  }
 
   const keyBox = document.getElementById("ai-key-box");
   const keyBtn = document.getElementById("btn-ai-key");
@@ -2588,6 +2687,7 @@ async function boot() {
   detectUserByIP().then(() => {
     fetchReservations();
     fetchExpenses();
+    fetchSavedSpots();
     fetchScheduleMoves();
     fetchRemoteIssues().then(() => autoSyncLocalToServer());
   });

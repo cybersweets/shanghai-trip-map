@@ -44,7 +44,10 @@
       <div class="map-card">
         <div style="position:relative">
           <div id="map"></div>
-          <button id="btn-locate-me" class="map-locate-btn" title="My Live Location">📍 My Location</button>
+          <div class="map-float-btns">
+            <button id="btn-save-here" class="map-locate-btn" title="Save Current Spot">⭐ Save Here</button>
+            <button id="btn-locate-me" class="map-locate-btn" title="My Live Location">📍 My Location</button>
+          </div>
         </div>
         <div class="map-legend">
           <span><i style="background:#1D1D1F"></i>Hotels</span>
@@ -64,6 +67,7 @@
           <button class="pill active" data-cat="all">All (76)</button>
           <button class="pill pill-today" id="pill-today" data-cat="today">Today's Route</button>
           <button class="pill pill-nearby" id="pill-nearby" data-cat="nearby">📍 Nearby Recs</button>
+          <button class="pill pill-saved" id="pill-saved" data-cat="saved">⭐ Saved</button>
           <button class="pill" data-cat="shop">Shops &amp; Fragrance</button>
           <button class="pill" data-cat="sight">Landmarks</button>
           <button class="pill" data-cat="food">Restaurants</button>
@@ -416,6 +420,40 @@
       <div class="tm-actions">
         <button type="button" id="rm-save" class="btn-primary">Save</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Save Current GPS Spot Modal -->
+  <div id="save-here-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="sh-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <span class="tm-label">SAVE CURRENT SPOT (이곳 저장하기)</span>
+        <button id="sh-close" class="tm-close" aria-label="Close">✕</button>
+      </div>
+      <div id="sh-coords" class="muted-sm"></div>
+      <form id="sh-form" class="add-form">
+        <label class="field">
+          <span>Place Name (장소 이름)</span>
+          <input type="text" id="sh-name" placeholder="e.g. Cool Perfume Shop / Hidden Café" required />
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="sh-cat">
+            <option value="shop">Shops &amp; Fragrance</option>
+            <option value="food">Restaurants</option>
+            <option value="cafe">Cafés (Sit-down)</option>
+            <option value="tea">Milk Tea (Takeout)</option>
+            <option value="bar">Bars</option>
+            <option value="sight">Landmarks &amp; Art</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Memo for Next Visit (메모)</span>
+          <input type="text" id="sh-note" placeholder="e.g. Great vibe, must visit next time!" />
+        </label>
+        <button type="submit" class="btn-primary">⭐ Save This Spot</button>
+      </form>
     </div>
   </div>
 

@@ -1829,10 +1829,11 @@ function openGitHubIssue(item) {
 }
 
 const AI_KEY_STORAGE = "shanghai_gemini_api_key_v1";
+const aiContext = { lastPlaces: [], lastArea: null };
 const aiMessages = [
   {
     role: "bot",
-    text: "Hi! Ask me anything about your 76 Shanghai spots, nearby shopping/perfume, food, cafés, or today's route. (Tap '📍 My Location' on the map first for live distance from you!)",
+    text: "Hi! Ask me anything about your 77 Shanghai spots — e.g. \"아우라 몇번이야?\", \"아우라 근처 카페 추천\", \"아우라랑 레이블후드 걸어갈 수 있어?\", \"오늘 일정 알려줘\", or \"향수 병 커스텀 어디야?\".",
     picks: []
   }
 ];
@@ -1862,7 +1863,13 @@ function renderAiChat() {
       const showMapBtn = picksIds.length
         ? `<div style="margin-top:8px"><button type="button" class="btn-sm primary" onclick="showTempPicksOnMap(${JSON.stringify(picksIds)})">📍 Show These on Map (임시)</button></div>`
         : "";
-      return `<div class="ai-msg ${m.role}">${m.text}${picksHtml}${showMapBtn}</div>`;
+      const formattedText = String(m.text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+      return `<div class="ai-msg ${m.role}">${formattedText}${picksHtml}${showMapBtn}</div>`;
     })
     .join("");
   logs.forEach((log) => {
@@ -1890,6 +1897,7 @@ const KO_ALIASES = {
   "레이블": "labelhood",
   "송몽": "songmont",
   "성용싱": "sheng yong xing",
+  "베이징덕": "sheng yong xing",
   "후공관": "hu gong guan",
   "헌지우": "hen jiu",
   "양꼬치": "hen jiu",
@@ -1899,104 +1907,239 @@ const KO_ALIASES = {
   "아마": "ah ma",
   "모리": "molly",
   "푸민": "fumin",
+  "쥐루": "julu",
   "안푸": "anfu",
   "우캉": "wukang",
   "화이하이": "huaihai",
-  "징안": "jing'an"
+  "징안": "jing'an",
+  "와이탄": "bund",
+  "루자쭈이": "lujiazui",
+  "신천지": "xintiandi",
+  "헤드스파": "head spa"
 };
 
-function localSmartAnswer(q) {
+function findMentionedPlaces(q) {
   const ql = q.toLowerCase();
-  const ref = myPos || DATA.hotels[0];
-  const refName = myPos ? "현재 위치" : DATA.hotels[0].id;
-
-  // Direct place name / Korean alias search first!
+  const stopWords = new Set([
+    "몇번", "번호", "어디", "추천", "근처", "주변", "지금", "가게", "그거", "뭐야", "알려줘",
+    "있어", "향수", "맛집", "쇼핑", "카페", "밀크티", "버블티", "식당", "저녁", "점심", "아침",
+    "택시", "도보", "걸어", "가까워", "얼마", "동네", "오늘", "일정", "동선", "루트", "예약",
+    "에서", "까지", "이랑", "하고", "빼고", "말고", "거기", "그곳", "방금", "아까", "여기",
+    "near", "around", "recommend", "today", "route", "where", "what", "how", "far", "walk", "taxi"
+  ]);
   const searchTerms = [];
   Object.entries(KO_ALIASES).forEach(([ko, en]) => {
     if (ql.includes(ko)) searchTerms.push(en);
   });
+  // Also match explicit #ID like "#77" or "77번"
+  const idMatches = [...ql.matchAll(/(?:#|번\s*|place\s*)(\d{1,2})\b|\b(\d{1,2})번/g)]
+    .map((m) => Number(m[1] || m[2]))
+    .filter((n) => n >= 1 && n <= DATA.places.length);
+
   const tokens = ql
-    .replace(/[?.,!]/g, " ")
+    .replace(/[?.,!~]/g, " ")
     .split(/\s+/)
-    .filter((t) => t.length >= 2 && !["몇번", "어디", "추천", "근처", "지금", "가게", "그거", "뭐야", "알려줘", "있어", "향수", "맛집", "쇼핑", "카페"].includes(t));
+    .filter((t) => t.length >= 2 && !stopWords.has(t));
+
+  const matched = [];
+  idMatches.forEach((id) => {
+    const p = DATA.places.find((x) => x.id === id);
+    if (p && !matched.some((m) => m.id === p.id)) matched.push(p);
+  });
+
   const allTerms = [...new Set([...searchTerms, ...tokens])];
-
   if (allTerms.length) {
-    const directMatches = DATA.places
-      .filter((p) => {
-        const hay = `${p.id} ${p.name} ${p.sub} ${p.area} ${p.zhName} ${p.zhAddress} ${FAMOUS_FOR_EN[p.id] || ""}`.toLowerCase();
-        return allTerms.some((t) => hay.includes(t));
-      })
-      .map((p) => {
-        const km = haversineKm(ref.lat, ref.lng, p.lat, p.lng);
-        const est = taxiEstimate(km);
-        return { ...p, _km: km, distText: `${refName}에서 ${est.km} km (약 ${est.min}분 · ${est.krwText})` };
-      })
-      .sort((a, b) => a._km - b._km)
-      .slice(0, 5);
-    if (directMatches.length) {
-      return {
-        text: `찾으시는 장소 검색 결과 (${directMatches.map((p) => "#" + p.id).join(", ")}):`,
-        picks: directMatches
-      };
-    }
+    DATA.places.forEach((p) => {
+      const hay = `${p.name} ${p.sub} ${p.area} ${p.zhName} ${p.zhAddress}`.toLowerCase();
+      if (allTerms.some((t) => hay.includes(t)) && !matched.some((m) => m.id === p.id)) {
+        matched.push(p);
+      }
+    });
   }
+  return matched;
+}
 
-  let pool = [...DATA.places];
-  if (/신천지\s*빼|no xintiandi|without xintiandi/i.test(ql)) {
-    pool = pool.filter((p) => !(p.area || "").toLowerCase().includes("xintiandi"));
-  }
+function localSmartAnswer(q) {
+  const ql = q.toLowerCase();
+  const isKo = /[가-힣]/.test(q);
+  const hotel0 = DATA.hotels[0];
+  let ref = myPos || hotel0;
+  let refName = myPos ? (isKo ? "현재 위치" : "your location") : hotel0.id;
+
+  const mentioned = findMentionedPlaces(q);
+  const isFollowUpAnchor = /거기|그곳|그 주변|방금|아까|there|near it|around there|from there/.test(ql);
+  const hasNearbyIntent = /근처|주변|가까운|주위에|near|around|nearby/.test(ql);
+  const hasRecIntent = /추천|갈만한|뭐 먹|어디 갈|recommend|suggest|best/.test(ql);
+  const hasDistIntent = /가까워|거리|얼마나|걸려|걸어|도보|택시비|택시로|how far|walk|distance|taxi fare/.test(ql);
+  const hasNumberIntent = /몇\s*번|번호|number|#\?|어디야|어디에|주소/.test(ql);
+  const hasPerfumeCustomIntent = /향수.*커스텀|커스텀.*향수|향수\s*병|custom.*perfume|perfume.*custom|bottle/.test(ql);
+  const hasNeighborhoodIntent = /동네|지역|어디로\s*갈|neighborhood|district|area/.test(ql);
+  const hasTodayIntent = /오늘|일정|동선|루트|스케줄|예약|헤메|다음\s*어디|today|route|schedule|next stop|reservation/.test(ql);
 
   let catFilter = null;
+  let wantPerfumeOnly = false;
   if (/향수|perfume|scent|fragrance/.test(ql)) {
-    pool = pool.filter((p) => p.cat === "shop" && /fragrance|perfume|summer|melt|documents|le labo|beast/i.test(p.name + " " + p.sub));
-  } else if (/쇼핑|옷|편집샵|가방|shop|boutique|mall/.test(ql)) {
+    wantPerfumeOnly = true;
     catFilter = "shop";
-  } else if (/맛집|밥|식당|저녁|점심|아침|배고|food|dinner|lunch|eat|duck|crab|hotpot|훠궈|양꼬치|베이징덕/.test(ql)) {
+  } else if (/쇼핑|옷|편집샵|가방|소품|shop|boutique|mall/.test(ql)) {
+    catFilter = "shop";
+  } else if (/맛집|밥|식당|저녁|점심|아침|배고|먹을|food|dinner|lunch|eat|duck|crab|hotpot|훠궈|양꼬치|베이징덕/.test(ql)) {
     catFilter = "food";
   } else if (/밀크티|버블티|milk tea|tea|차지|아마수작|모리나이바이/.test(ql)) {
     catFilter = "tea";
   } else if (/카페|커피|cafe|coffee/.test(ql)) {
     catFilter = "cafe";
-  } else if (/바|술|칵테일|bar|drink/.test(ql)) {
+  } else if (/바|술|칵테일|와인|bar|drink/.test(ql)) {
     catFilter = "bar";
   }
 
-  if (catFilter) pool = pool.filter((p) => p.cat === catFilter);
+  // Context anchor resolution: "거기 근처 카페" or "아우라 근처 맛집"
+  if (isFollowUpAnchor && aiContext.lastPlaces.length) {
+    const anchor = aiContext.lastPlaces[0];
+    ref = { lat: anchor.lat, lng: anchor.lng };
+    refName = `#${anchor.id} ${anchor.name}`;
+  } else if ((hasNearbyIntent || hasRecIntent) && catFilter && mentioned.length) {
+    const anchor = mentioned[0];
+    ref = { lat: anchor.lat, lng: anchor.lng };
+    refName = `#${anchor.id} ${anchor.name}`;
+  }
 
-  if (/오늘|today|동선|route/.test(ql)) {
+  const withDist = (p) => {
+    const km = haversineKm(ref.lat, ref.lng, p.lat, p.lng);
+    const est = taxiEstimate(km);
+    const walkMin = Math.max(1, Math.round(km * 14));
+    const distText =
+      km <= 1.0
+        ? `${refName}에서 ${est.km} km (도보 약 ${walkMin}분)`
+        : `${refName}에서 ${est.km} km (택시 약 ${est.min}분 · ${est.krwText})`;
+    return { ...p, _km: km, _est: est, _walkMin: walkMin, distText };
+  };
+
+  const commit = (text, picks) => {
+    const enriched = picks.map(withDist);
+    if (enriched.length) aiContext.lastPlaces = enriched;
+    return { text, picks: enriched };
+  };
+
+  // 1. Pairwise distance / walking vs taxi question ("아우라랑 레이블후드 가까워?", "여기서 아우라 걸어갈 수 있어?")
+  if (hasDistIntent && mentioned.length >= 2) {
+    const a = mentioned[0];
+    const b = mentioned[1];
+    const km = haversineKm(a.lat, a.lng, b.lat, b.lng);
+    const est = taxiEstimate(km);
+    const walkMin = Math.max(1, Math.round(km * 14));
+    const walkable = km <= 1.0;
+    const msg = isKo
+      ? `#${a.id} ${a.name} ↔ #${b.id} ${b.name} 거리는 **${est.km} km**입니다.\n${
+          walkable
+            ? `도보로 약 ${walkMin}분 거리라 충분히 걸어갈 수 있어요!`
+            : `도보로는 약 ${walkMin}분으로 조금 멀어서 택시 추천드려요 (약 ${est.min}분 · ${est.krwText}).`
+        }`
+      : `#${a.id} ${a.name} ↔ #${b.id} ${b.name} is **${est.km} km** apart — ${
+          walkable ? `about ${walkMin} min walk (easy walk!).` : `about ${est.min} min by taxi (${est.krwText}).`
+        }`;
+    return commit(msg, [a, b]);
+  }
+
+  if (hasDistIntent && mentioned.length === 1) {
+    const p = withDist(mentioned[0]);
+    const walkable = p._km <= 1.0;
+    const msg = isKo
+      ? `${refName}에서 #${p.id} ${p.name}까지는 **${p._est.km} km**입니다.\n${
+          walkable
+            ? `도보 약 ${p._walkMin}분 거리라 걸어서 이동 가능해요!`
+            : `도보로는 약 ${p._walkMin}분 걸려서 택시 타시는 게 편해요 (약 ${p._est.min}분 · ${p._est.krwText}).`
+        }`
+      : `From ${refName} to #${p.id} ${p.name} is **${p._est.km} km** (${
+          walkable ? `~${p._walkMin} min walk` : `~${p._est.min} min taxi · ${p._est.krwText}`
+        }).`;
+    return commit(msg, [p]);
+  }
+
+  // 2. Perfume bottle custom question
+  if (hasPerfumeCustomIntent) {
+    const customIds = [77, 4, 5, 1, 14];
+    const picks = customIds.map((id) => DATA.places.find((p) => p.id === id)).filter(Boolean);
+    const msg = isKo
+      ? `상하이 향수 병 커스텀은 **#77 Aura Atelier (Mat Kuro)**(푸민루, 上海市静安区富民路271号)와 **#4 Fragrance Diary (气味日记)**(우캉루, 기념/선물용 커스텀) 2곳이 대표적이에요! 푸민루 쪽이면 #77 Aura Atelier에 들렀다가 바로 옆 #8 Dongliang, #12 LABELHOOD까지 묶어 보기 좋습니다.`
+      : `For custom perfume bottles, check **#77 Aura Atelier (Mat Kuro)** on Fumin Rd and **#4 Fragrance Diary (气味日记)** on Wukang Rd. Nearby niche houses include #5 To Summer, #1 Melt Season, and #14 DOCUMENTS.`;
+    return commit(msg, picks);
+  }
+
+  // 3. Today's schedule / reservations / next stop
+  if (hasTodayIntent) {
     const dIdx = getTodayDayIndex();
     const dayObj = getEffectiveRoute()[dIdx];
-    const picks = (dayObj?.stops || [])
+    const stops = (dayObj?.stops || [])
       .map((s) => DATA.places.find((p) => p.id === s.id))
-      .filter(Boolean)
-      .map((p) => {
-        const est = taxiEstimate(haversineKm(ref.lat, ref.lng, p.lat, p.lng));
-        return { ...p, distText: `${refName}에서 ${est.km} km (약 ${est.min}분 · ${est.krwText})` };
-      });
-    return {
-      text: `${dayObj.day} — ${dayObj.title} (${dayObj.hotel}) 순서입니다:`,
-      picks
-    };
+      .filter(Boolean);
+    const stopSummary = stops.map((p, i) => `${i + 1}. #${p.id} ${p.name} (${p.area})`).join("\n");
+    const extraNote =
+      dIdx === 1
+        ? isKo
+          ? "\n💡 참고: 12/26 오전 9:00 호텔(조야 루자쭈이)에서 젠 & 엘린 헤메 예약이 잡혀 있어요."
+          : "\n💡 Note: 9:00 AM Hair & Makeup at hotel (Joya Lujiazui) with Jen."
+        : "";
+    const msg = isKo
+      ? `**${dayObj.day} — ${dayObj.title}** (숙소: ${dayObj.hotel})\n${stopSummary}${extraNote}`
+      : `**${dayObj.day} — ${dayObj.title}** (${dayObj.hotel})\n${stopSummary}${extraNote}`;
+    return commit(msg, stops.slice(0, 5));
+  }
+
+  // 4. Neighborhood recommendation ("동네 추천", "신천지 빼고 어디 갈까")
+  if (hasNeighborhoodIntent && !mentioned.length) {
+    const excludeXintiandi = /신천지\s*빼|no xintiandi|without xintiandi/i.test(ql);
+    const targetIds = excludeXintiandi ? [77, 12, 8, 5, 1] : [77, 12, 5, 6, 14];
+    const picks = targetIds.map((id) => DATA.places.find((p) => p.id === id)).filter(Boolean);
+    const msg = isKo
+      ? `${excludeXintiandi ? "신천지 제외하고 " : ""}지금 동선으로 묶기 좋은 핵심 동네 2곳 추천드려요:\n• **푸민루 · 쥐루루 (Fumin/Julu Rd)**: #77 Aura Atelier(커스텀 향수), #12 LABELHOOD, #8 Dongliang 등 감도 높은 편집샵 집중\n• **안푸루 · 우캉루 (Anfu/Wukang Rd)**: #5 To Summer, #1 Melt Season, #4 Fragrance Diary 등 니치 향수·카페 산책 코스`
+      : `Top neighborhoods to explore${excludeXintiandi ? " (excluding Xintiandi)" : ""}:\n• **Fumin / Julu Rd**: #77 Aura Atelier, #12 LABELHOOD, #8 Dongliang\n• **Anfu / Wukang Rd**: #5 To Summer, #1 Melt Season, #4 Fragrance Diary`;
+    return commit(msg, picks);
+  }
+
+  // 5. Direct place lookup ("아우라 몇번이야?", "성용싱 어디야?") — only when NOT asking for nearby category recs around it
+  if (mentioned.length && !(catFilter && (hasNearbyIntent || hasRecIntent))) {
+    const top = mentioned.slice(0, 5);
+    const first = withDist(top[0]);
+    const famous = FAMOUS_FOR_EN[first.id] ? ` (${FAMOUS_FOR_EN[first.id]})` : "";
+    const msg = isKo
+      ? hasNumberIntent
+        ? `**#${first.id} ${first.name}** 입니다!${famous}\n위치: ${first.area} (${first.zhAddress}) · ${first.distText}. 아래 버튼으로 중국어 주소 복사나 택시 호출 바로 가능해요.`
+        : `**#${first.id} ${first.name}** 정보입니다.${famous}\n위치: ${first.area} · ${first.distText}.`
+      : `**#${first.id} ${first.name}** (${first.area})${famous} — ${first.distText}.`;
+    return commit(msg, top);
+  }
+
+  // 6. Category / nearby / contextual recommendation
+  let pool = [...DATA.places];
+  if (/신천지\s*빼|no xintiandi|without xintiandi/i.test(ql)) {
+    pool = pool.filter((p) => !(p.area || "").toLowerCase().includes("xintiandi"));
+  }
+  if (/헤이티\s*빼|헤이티\s*말고|no heytea/i.test(ql)) {
+    pool = pool.filter((p) => !/heytea/i.test(p.name));
+  }
+  if (wantPerfumeOnly) {
+    pool = pool.filter((p) => p.cat === "shop" && /fragrance|perfume|summer|melt|documents|le labo|beast|aura/i.test(p.name + " " + p.sub));
+  } else if (catFilter) {
+    pool = pool.filter((p) => p.cat === catFilter);
   }
 
   const ranked = pool
-    .map((p) => {
-      const km = haversineKm(ref.lat, ref.lng, p.lat, p.lng);
-      const est = taxiEstimate(km);
-      return {
-        ...p,
-        _km: km,
-        distText: `${refName}에서 ${est.km} km (약 ${est.min}분 · ${est.krwText})`
-      };
-    })
+    .map(withDist)
+    .filter((p) => p._km > 0.01) // exclude exact anchor itself when searching "near X"
     .sort((a, b) => a._km - b._km)
     .slice(0, 5);
 
-  return {
-    text: `${refName} 기준으로 가장 가깝고 잘 맞는 추천 ${ranked.length}곳입니다:`,
-    picks: ranked
-  };
+  const catLabelKo = { shop: "쇼핑/편집샵", food: "맛집", tea: "밀크티", cafe: "카페", bar: "바" }[catFilter] || "장소";
+  const summaryLines = ranked
+    .map((p) => `• #${p.id} ${p.name} (${p.distText})${FAMOUS_FOR_EN[p.id] ? " — " + FAMOUS_FOR_EN[p.id] : ""}`)
+    .join("\n");
+
+  const msg = isKo
+    ? `${refName} 기준으로 가까운 **${wantPerfumeOnly ? "향수 샵" : catLabelKo}** 추천 ${ranked.length}곳이에요:\n${summaryLines}`
+    : `Top ${ranked.length} ${wantPerfumeOnly ? "perfume" : catFilter || ""} spots near ${refName}:\n${summaryLines}`;
+
+  return commit(msg, ranked);
 }
 
 async function handleAiAsk(q) {

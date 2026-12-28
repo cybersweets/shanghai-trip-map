@@ -28,6 +28,7 @@ let DATA = { hotels: [], places: [], homewares: [] };
 let map = null;
 let markersLayer = null;
 let activeCat = "all";
+let activeDayFilter = null;
 let historyWhoFilter = "all";
 let searchQuery = "";
 let remoteIssues = [];
@@ -226,8 +227,45 @@ function initMap() {
   markersLayer = L.layerGroup().addTo(map);
 }
 
+function getTodayDayIndex() {
+  const now = new Date();
+  const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const idx = TRIP_DAYS.findIndex((d) => d.date === key);
+  return idx >= 0 ? idx : 0;
+}
+
+window.focusDayOnMap = (dIdx) => {
+  activeCat = "today";
+  activeDayFilter = dIdx;
+  document.querySelectorAll("#filter-pills .pill").forEach((x) => x.classList.remove("active"));
+  const tPill = document.getElementById("pill-today");
+  if (tPill) {
+    tPill.classList.add("active");
+    tPill.textContent = `Route: ${RECOMMENDED_ROUTE[dIdx].day}`;
+  }
+  document.querySelector('.seg-btn[data-tab="explore"]').click();
+  const list = getFilteredPlaces();
+  renderMapMarkers(list);
+  renderDirectory(list);
+};
+
 function getFilteredPlaces() {
   const q = searchQuery.trim().toLowerCase();
+  if (activeCat === "today" && activeDayFilter !== null) {
+    const dayObj = getEffectiveRoute()[activeDayFilter];
+    const ordered = (dayObj?.stops || [])
+      .map((s) => DATA.places.find((p) => p.id === s.id))
+      .filter(Boolean);
+    if (!q) return ordered;
+    return ordered.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.area.toLowerCase().includes(q) ||
+        p.sub.toLowerCase().includes(q) ||
+        p.zhName.toLowerCase().includes(q) ||
+        p.zhAddress.toLowerCase().includes(q)
+    );
+  }
   return DATA.places.filter((p) => {
     const matchCat =
       activeCat === "all" ||
@@ -261,6 +299,43 @@ function renderMapMarkers(list) {
       )
       .addTo(markersLayer);
   });
+
+  if (activeCat === "today" && activeDayFilter !== null) {
+    const dayObj = getEffectiveRoute()[activeDayFilter];
+    const todayIds = new Set((dayObj?.stops || []).map((s) => s.id));
+    const baseHotel = activeDayFilter < 4 ? DATA.hotels[0] : DATA.hotels[1];
+    const routePts = [[baseHotel.lat, baseHotel.lng]];
+
+    DATA.places.forEach((p) => {
+      const isToday = todayIds.has(p.id);
+      const color = CAT_COLORS[p.cat];
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isToday ? "" : "dimmed"}" style="background:${color}">${p.id}</div>`,
+        iconSize: isToday ? [26, 26] : [20, 20],
+        iconAnchor: isToday ? [13, 13] : [10, 10]
+      });
+      const h1 = DATA.hotels[0];
+      const h2 = DATA.hotels[1];
+      const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
+      const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: isToday ? 400 : 10 })
+        .bindPopup(
+          `<b>${p.id}. ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Link ↗</a>` : ""}</div>`
+        )
+        .addTo(markersLayer);
+    });
+
+    (dayObj?.stops || []).forEach((s) => {
+      const p = DATA.places.find((x) => x.id === s.id);
+      if (p) routePts.push([p.lat, p.lng]);
+    });
+    if (routePts.length > 1) {
+      L.polyline(routePts, { color: "#007AFF", weight: 3, opacity: 0.75, dashArray: "6, 6" }).addTo(markersLayer);
+      map.fitBounds(routePts, { padding: [36, 36] });
+    }
+    return;
+  }
 
   list.forEach((p) => {
     const color = CAT_COLORS[p.cat];
@@ -662,7 +737,10 @@ function renderRoute() {
       <div class="day-card">
         <div class="day-hdr">
           <div class="day-title">${d.day} — ${d.title}</div>
-          <span class="day-hotel">${d.hotel}</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="day-hotel">${d.hotel}</span>
+            ${d.stops.length ? `<button class="btn-sm primary" onclick="focusDayOnMap(${dIdx})">Show on Map</button>` : ""}
+          </div>
         </div>
         <div class="day-stops">${stopsHtml}</div>
       </div>`;
@@ -1390,6 +1468,14 @@ function setupEvents() {
       document.querySelectorAll("#filter-pills .pill").forEach((x) => x.classList.remove("active"));
       p.classList.add("active");
       activeCat = p.dataset.cat;
+      if (activeCat === "today") {
+        activeDayFilter = getTodayDayIndex();
+        p.textContent = `Today (${RECOMMENDED_ROUTE[activeDayFilter].day.split(" · ")[1]})`;
+      } else {
+        activeDayFilter = null;
+        const tPill = document.getElementById("pill-today");
+        if (tPill) tPill.textContent = `Today (${RECOMMENDED_ROUTE[getTodayDayIndex()].day.split(" · ")[1]})`;
+      }
       const list = getFilteredPlaces();
       renderMapMarkers(list);
       renderDirectory(list);
@@ -1961,6 +2047,10 @@ async function boot() {
   if (overlapBtn) {
     const cnt = DATA.places.filter((p) => p.overlap).length;
     overlapBtn.textContent = `Both Lists ★ (${cnt})`;
+  }
+  const tPill = document.getElementById("pill-today");
+  if (tPill) {
+    tPill.textContent = `Today (${RECOMMENDED_ROUTE[getTodayDayIndex()].day.split(" · ")[1]})`;
   }
   initMap();
   const list = getFilteredPlaces();

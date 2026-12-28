@@ -793,6 +793,19 @@ body {
   border: 2px solid #FFFFFF;
 }
 .lf-pin.overlap { border: 2.5px solid var(--yellow); width: 26px; height: 26px; }
+.lf-pin.dimmed {
+  background: #C7C7CC !important;
+  color: #FFFFFF;
+  opacity: 0.45;
+  width: 20px;
+  height: 20px;
+  font-size: 9.5px;
+}
+.pill-today.active {
+  background: #007AFF;
+  border-color: #007AFF;
+  color: #FFFFFF;
+}
 .lf-hotel-wrap {
   display: flex;
   flex-direction: column;

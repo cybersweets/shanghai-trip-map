@@ -28,6 +28,7 @@
         <button class="seg-btn" data-tab="candidates">Rsrv Recs</button>
         <button class="seg-btn" data-tab="photos">Photos</button>
         <button class="seg-btn" data-tab="history">History</button>
+        <button class="seg-btn" data-tab="ask">Ask AI</button>
         <button class="seg-btn" data-tab="inbox">Add Link <span id="inbox-badge" class="badge hidden">0</span></button>
       </nav>
     </div>
@@ -249,7 +250,35 @@
       <div id="history-container" class="route-list"></div>
     </section>
 
-    <!-- TAB 5: ADD LINK (INSTAGRAM / XIAOHONGSHU) -->
+    <!-- TAB: ASK AI CONCIERGE -->
+    <section id="tab-ask" class="tab-panel">
+      <div class="inbox-card">
+        <div class="day-hdr" style="margin-bottom:8px;padding-bottom:8px">
+          <div>
+            <h2 style="margin:0">Ask Shanghai AI Concierge</h2>
+            <p class="muted" style="margin:2px 0 0">Ask for nearby shopping, food, perfume, routes, or taxi tips right here on mobile.</p>
+          </div>
+          <button type="button" id="btn-ai-key" class="btn-sm">API Key (Optional)</button>
+        </div>
+        <div id="ai-key-box" class="hidden" style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap">
+          <input type="password" id="ai-gemini-key" class="search-box" style="max-width:none;flex:1" placeholder="Optional: Paste Gemini API key for full AI chat (stored on device only)" />
+          <button type="button" id="btn-save-ai-key" class="btn-sm primary">Save Key</button>
+        </div>
+        <div class="filter-pills" id="ai-quick-prompts" style="margin-bottom:10px">
+          <button type="button" class="pill" data-q="지금 내 근처 쇼핑/향수 추천해줘">📍 Near me (Shop/Perfume)</button>
+          <button type="button" class="pill" data-q="지금 가기 좋은 맛집 추천해줘">🍜 Dinner near me</button>
+          <button type="button" class="pill" data-q="밀크티랑 카페 추천해줘">🧋 Milk Tea &amp; Café</button>
+          <button type="button" class="pill" data-q="오늘 동선 정리해줘">🗺️ Today's Route</button>
+        </div>
+        <div id="ai-chat-log" class="ai-chat-log"></div>
+        <form id="ai-chat-form" style="display:flex;gap:8px;margin-top:10px">
+          <input type="text" id="ai-chat-input" class="search-box" style="max-width:none;flex:1" placeholder="Ask anything (e.g. 푸민루 근처 향수 어디야? / 근처 바 추천해줘)" required />
+          <button type="submit" class="btn-primary">Ask</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB: ADD LINK (INSTAGRAM / XIAOHONGSHU) -->
     <section id="tab-inbox" class="tab-panel">
       <div class="inbox-card">
         <h2>Add Place from Instagram or Xiaohongshu</h2>

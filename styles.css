@@ -860,6 +860,47 @@ body {
   border: 3px solid #FFFFFF;
   box-shadow: 0 0 0 6px rgba(0, 122, 255, 0.25);
 }
+.ai-chat-log {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 240px;
+  max-height: 440px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-msg {
+  max-width: 90%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.ai-msg.user {
+  align-self: flex-end;
+  background: #1D1D1F;
+  color: #FFFFFF;
+}
+.ai-msg.bot {
+  align-self: flex-start;
+  background: var(--surface);
+  color: var(--text);
+}
+.ai-rec-row {
+  margin-top: 6px;
+  padding: 7px 9px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
 .pill-today.active {
   background: #007AFF;
   border-color: #007AFF;

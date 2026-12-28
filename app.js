@@ -1635,6 +1635,165 @@ function openGitHubIssue(item) {
   window.open(ghUrl, "_blank", "noopener");
 }
 
+const AI_KEY_STORAGE = "shanghai_gemini_api_key_v1";
+const aiMessages = [
+  {
+    role: "bot",
+    text: "Hi! Ask me anything about your 76 Shanghai spots, nearby shopping/perfume, food, cafés, or today's route. (Tap '📍 My Location' on the map first for live distance from you!)",
+    picks: []
+  }
+];
+
+function renderAiChat() {
+  const log = document.getElementById("ai-chat-log");
+  if (!log) return;
+  log.innerHTML = aiMessages
+    .map((m) => {
+      const picksHtml = (m.picks || [])
+        .map(
+          (p) => `
+        <div class="ai-rec-row">
+          <div style="min-width:0">
+            <div style="font-weight:700;font-size:12.5px">#${p.id} ${p.name} <span class="muted-sm">· ${p.area}</span></div>
+            <div class="muted-sm">${p.distText || ""}${FAMOUS_FOR_EN[p.id] ? " · " + FAMOUS_FOR_EN[p.id] : ""}</div>
+            <div class="muted-sm">${p.zhName} · ${p.zhAddress}</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0">
+            <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+            <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi</button>
+          </div>
+        </div>`
+        )
+        .join("");
+      return `<div class="ai-msg ${m.role}">${m.text}${picksHtml}</div>`;
+    })
+    .join("");
+  log.scrollTop = log.scrollHeight;
+}
+
+function localSmartAnswer(q) {
+  const ql = q.toLowerCase();
+  const ref = myPos || DATA.hotels[0];
+  const refName = myPos ? "현재 위치" : DATA.hotels[0].id;
+
+  let pool = [...DATA.places];
+  if (/신천지\s*빼|no xintiandi|without xintiandi/i.test(ql)) {
+    pool = pool.filter((p) => !(p.area || "").toLowerCase().includes("xintiandi"));
+  }
+
+  let catFilter = null;
+  if (/향수|perfume|scent|fragrance/.test(ql)) {
+    pool = pool.filter((p) => p.cat === "shop" && /fragrance|perfume|summer|melt|documents|le labo|beast/i.test(p.name + " " + p.sub));
+  } else if (/쇼핑|옷|편집샵|가방|shop|boutique|mall/.test(ql)) {
+    catFilter = "shop";
+  } else if (/맛집|밥|식당|저녁|점심|아침|배고|food|dinner|lunch|eat|duck|crab|hotpot|훠궈|양꼬치|베이징덕/.test(ql)) {
+    catFilter = "food";
+  } else if (/밀크티|버블티|milk tea|tea|차지|아마수작|모리나이바이/.test(ql)) {
+    catFilter = "tea";
+  } else if (/카페|커피|cafe|coffee/.test(ql)) {
+    catFilter = "cafe";
+  } else if (/바|술|칵테일|bar|drink/.test(ql)) {
+    catFilter = "bar";
+  }
+
+  if (catFilter) pool = pool.filter((p) => p.cat === catFilter);
+
+  if (/오늘|today|동선|route/.test(ql)) {
+    const dIdx = getTodayDayIndex();
+    const dayObj = getEffectiveRoute()[dIdx];
+    const picks = (dayObj?.stops || [])
+      .map((s) => DATA.places.find((p) => p.id === s.id))
+      .filter(Boolean)
+      .map((p) => {
+        const est = taxiEstimate(haversineKm(ref.lat, ref.lng, p.lat, p.lng));
+        return { ...p, distText: `${refName}에서 ${est.km} km (약 ${est.min}분 · ${est.krwText})` };
+      });
+    return {
+      text: `${dayObj.day} — ${dayObj.title} (${dayObj.hotel}) 순서입니다:`,
+      picks
+    };
+  }
+
+  const ranked = pool
+    .map((p) => {
+      const km = haversineKm(ref.lat, ref.lng, p.lat, p.lng);
+      const est = taxiEstimate(km);
+      return {
+        ...p,
+        _km: km,
+        distText: `${refName}에서 ${est.km} km (약 ${est.min}분 · ${est.krwText})`
+      };
+    })
+    .sort((a, b) => a._km - b._km)
+    .slice(0, 5);
+
+  return {
+    text: `${refName} 기준으로 가장 가깝고 잘 맞는 추천 ${ranked.length}곳입니다:`,
+    picks: ranked
+  };
+}
+
+async function handleAiAsk(q) {
+  aiMessages.push({ role: "user", text: q, picks: [] });
+  renderAiChat();
+
+  const apiKey = localStorage.getItem(AI_KEY_STORAGE) || "";
+  if (apiKey) {
+    aiMessages.push({ role: "bot", text: "Thinking...", picks: [] });
+    renderAiChat();
+    try {
+      const dIdx = getTodayDayIndex();
+      const ctx = {
+        today: RECOMMENDED_ROUTE[dIdx],
+        myPos,
+        hotels: DATA.hotels,
+        places: DATA.places.map((p) => ({
+          id: p.id,
+          name: p.name,
+          sub: p.sub,
+          area: p.area,
+          cat: p.cat,
+          zhName: p.zhName,
+          zhAddress: p.zhAddress,
+          famous: FAMOUS_FOR_EN[p.id] || ""
+        }))
+      };
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  {
+                    text: `You are a concise Shanghai travel concierge for Elin & Jen. Answer in the user's language (Korean or English). Use the exact place IDs (#), Chinese names/addresses, and distances from this trip data:\n${JSON.stringify(ctx)}\n\nUser question: ${q}`
+                  }
+                ]
+              }
+            ]
+          })
+        }
+      );
+      const data = await res.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      aiMessages.pop();
+      if (reply) {
+        aiMessages.push({ role: "bot", text: reply, picks: [] });
+        renderAiChat();
+        return;
+      }
+    } catch {
+      aiMessages.pop();
+    }
+  }
+
+  const ans = localSmartAnswer(q);
+  aiMessages.push({ role: "bot", text: ans.text, picks: ans.picks });
+  renderAiChat();
+}
+
 function setupEvents() {
   document.querySelectorAll(".seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1684,6 +1843,36 @@ function setupEvents() {
     document.getElementById("day-modal").classList.add("hidden");
   const locBtn = document.getElementById("btn-locate-me");
   if (locBtn) locBtn.onclick = () => startLiveLocation(true);
+
+  const keyBox = document.getElementById("ai-key-box");
+  const keyBtn = document.getElementById("btn-ai-key");
+  if (keyBtn && keyBox) {
+    keyBtn.onclick = () => keyBox.classList.toggle("hidden");
+  }
+  const saveKeyBtn = document.getElementById("btn-save-ai-key");
+  if (saveKeyBtn) {
+    saveKeyBtn.onclick = () => {
+      const val = document.getElementById("ai-gemini-key").value.trim();
+      if (val) localStorage.setItem(AI_KEY_STORAGE, val);
+      else localStorage.removeItem(AI_KEY_STORAGE);
+      keyBox.classList.add("hidden");
+      showToast(val ? "Gemini API Key saved!" : "Key cleared");
+    };
+  }
+  document.querySelectorAll("#ai-quick-prompts .pill").forEach((btn) => {
+    btn.onclick = () => handleAiAsk(btn.dataset.q);
+  });
+  const aiForm = document.getElementById("ai-chat-form");
+  if (aiForm) {
+    aiForm.onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("ai-chat-input");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      handleAiAsk(q);
+    };
+  }
   document.getElementById("rm-close").onclick = () =>
     document.getElementById("res-action-modal").classList.add("hidden");
   document.getElementById("rm-backdrop").onclick = () =>
@@ -2249,6 +2438,7 @@ async function boot() {
   renderCandidates();
   renderPhotos();
   renderHistory();
+  renderAiChat();
   renderInbox();
   setupEvents();
   detectUserByIP().then(() => {

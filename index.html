@@ -64,7 +64,7 @@
 
       <div class="controls-row">
         <div class="filter-pills" id="filter-pills">
-          <button class="pill active" data-cat="all">All (76)</button>
+          <button class="pill active" data-cat="all">All (77)</button>
           <button class="pill pill-today" id="pill-today" data-cat="today">Today's Route</button>
           <button class="pill pill-nearby" id="pill-nearby" data-cat="nearby">📍 Nearby Recs</button>
           <button class="pill pill-saved" id="pill-saved" data-cat="saved">⭐ Saved</button>
@@ -455,6 +455,25 @@
         <button type="submit" class="btn-primary">⭐ Save This Spot</button>
       </form>
     </div>
+  </div>
+
+  <!-- Floating Bottom Chatbot -->
+  <button id="fab-chat-btn" class="fab-chat-btn" title="Ask AI">💬 Ask AI</button>
+  <div id="fab-chat-drawer" class="fab-chat-drawer hidden">
+    <div class="fab-chat-hdr">
+      <span>💬 Shanghai AI Concierge</span>
+      <button id="fab-chat-close" class="tm-close" aria-label="Close">✕</button>
+    </div>
+    <div class="filter-pills" id="fab-quick-prompts" style="margin-bottom:8px">
+      <button type="button" class="pill" data-q="아우라 아틀리에 몇번이야?">✨ 아우라 몇번?</button>
+      <button type="button" class="pill" data-q="지금 내 근처 쇼핑/향수 추천해줘">📍 근처 쇼핑/향수</button>
+      <button type="button" class="pill" data-q="지금 가기 좋은 맛집 추천해줘">🍜 근처 맛집</button>
+    </div>
+    <div id="fab-chat-log" class="ai-chat-log" style="min-height:190px;max-height:280px"></div>
+    <form id="fab-chat-form" style="display:flex;gap:6px;margin-top:8px">
+      <input type="text" id="fab-chat-input" class="search-box" style="max-width:none;flex:1" placeholder="예: 아우라 몇번? / 근처 향수 / 맛집..." required />
+      <button type="submit" class="btn-primary">Ask</button>
+    </form>
   </div>
 
   <div id="toast" class="toast hidden">Copied!</div>

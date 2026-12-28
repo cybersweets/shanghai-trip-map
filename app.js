@@ -367,7 +367,8 @@ const FAMOUS_FOR_EN = {
   15: "Playful knitwear & denim flagship on Anfu Rd",
   9: "LEMAIRE's serene Shanghai flagship boutique on Wukang Rd",
   4: "Personalized souvenir fragrance & scent bar on Wukang Rd",
-  1: "Atmospheric Chinese niche perfume house on Taiyuan Rd"
+  1: "Atmospheric Chinese niche perfume house on Taiyuan Rd",
+  77: "Custom perfume bottle & scent bar (Mat Kuro Atelier) + local niche scents"
 };
 
 function getNearbySkyOptions(todayStops) {
@@ -1837,9 +1838,9 @@ const aiMessages = [
 ];
 
 function renderAiChat() {
-  const log = document.getElementById("ai-chat-log");
-  if (!log) return;
-  log.innerHTML = aiMessages
+  const logs = [document.getElementById("ai-chat-log"), document.getElementById("fab-chat-log")].filter(Boolean);
+  if (!logs.length) return;
+  const html = aiMessages
     .map((m) => {
       const picksHtml = (m.picks || [])
         .map(
@@ -1864,13 +1865,82 @@ function renderAiChat() {
       return `<div class="ai-msg ${m.role}">${m.text}${picksHtml}${showMapBtn}</div>`;
     })
     .join("");
-  log.scrollTop = log.scrollHeight;
+  logs.forEach((log) => {
+    log.innerHTML = html;
+    log.scrollTop = log.scrollHeight;
+  });
 }
+
+const KO_ALIASES = {
+  "아우라": "aura",
+  "아틀리에": "aura",
+  "커스텀": "custom",
+  "관하": "to summer",
+  "관샤": "to summer",
+  "기미": "fragrance diary",
+  "멜트": "melt season",
+  "도큐": "documents",
+  "르라보": "le labo",
+  "비스트": "beast",
+  "프라다": "prada",
+  "미상": "prada",
+  "동량": "dongliang",
+  "르메르": "lemaire",
+  "호둥": "ho tung",
+  "레이블": "labelhood",
+  "송몽": "songmont",
+  "성용싱": "sheng yong xing",
+  "후공관": "hu gong guan",
+  "헌지우": "hen jiu",
+  "양꼬치": "hen jiu",
+  "게살": "crab",
+  "리바이시에": "li bai xie",
+  "차지": "chagee",
+  "아마": "ah ma",
+  "모리": "molly",
+  "푸민": "fumin",
+  "안푸": "anfu",
+  "우캉": "wukang",
+  "화이하이": "huaihai",
+  "징안": "jing'an"
+};
 
 function localSmartAnswer(q) {
   const ql = q.toLowerCase();
   const ref = myPos || DATA.hotels[0];
   const refName = myPos ? "현재 위치" : DATA.hotels[0].id;
+
+  // Direct place name / Korean alias search first!
+  const searchTerms = [];
+  Object.entries(KO_ALIASES).forEach(([ko, en]) => {
+    if (ql.includes(ko)) searchTerms.push(en);
+  });
+  const tokens = ql
+    .replace(/[?.,!]/g, " ")
+    .split(/\s+/)
+    .filter((t) => t.length >= 2 && !["몇번", "어디", "추천", "근처", "지금", "가게", "그거", "뭐야", "알려줘", "있어", "향수", "맛집", "쇼핑", "카페"].includes(t));
+  const allTerms = [...new Set([...searchTerms, ...tokens])];
+
+  if (allTerms.length) {
+    const directMatches = DATA.places
+      .filter((p) => {
+        const hay = `${p.id} ${p.name} ${p.sub} ${p.area} ${p.zhName} ${p.zhAddress} ${FAMOUS_FOR_EN[p.id] || ""}`.toLowerCase();
+        return allTerms.some((t) => hay.includes(t));
+      })
+      .map((p) => {
+        const km = haversineKm(ref.lat, ref.lng, p.lat, p.lng);
+        const est = taxiEstimate(km);
+        return { ...p, _km: km, distText: `${refName}에서 ${est.km} km (약 ${est.min}분 · ${est.krwText})` };
+      })
+      .sort((a, b) => a._km - b._km)
+      .slice(0, 5);
+    if (directMatches.length) {
+      return {
+        text: `찾으시는 장소 검색 결과 (${directMatches.map((p) => "#" + p.id).join(", ")}):`,
+        picks: directMatches
+      };
+    }
+  }
 
   let pool = [...DATA.places];
   if (/신천지\s*빼|no xintiandi|without xintiandi/i.test(ql)) {
@@ -2110,6 +2180,29 @@ function setupEvents() {
     aiForm.onsubmit = (e) => {
       e.preventDefault();
       const inp = document.getElementById("ai-chat-input");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      handleAiAsk(q);
+    };
+  }
+  const fabBtn = document.getElementById("fab-chat-btn");
+  const fabDrawer = document.getElementById("fab-chat-drawer");
+  const fabClose = document.getElementById("fab-chat-close");
+  if (fabBtn && fabDrawer) {
+    fabBtn.onclick = () => fabDrawer.classList.toggle("hidden");
+  }
+  if (fabClose && fabDrawer) {
+    fabClose.onclick = () => fabDrawer.classList.add("hidden");
+  }
+  document.querySelectorAll("#fab-quick-prompts .pill").forEach((btn) => {
+    btn.onclick = () => handleAiAsk(btn.dataset.q);
+  });
+  const fabForm = document.getElementById("fab-chat-form");
+  if (fabForm) {
+    fabForm.onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("fab-chat-input");
       const q = inp.value.trim();
       if (!q) return;
       inp.value = "";

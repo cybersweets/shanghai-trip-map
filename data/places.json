@@ -1193,6 +1193,21 @@
       "ig": "https://www.instagram.com/p/DRZsuVukT9n/",
       "zhName": "LESS(静安嘉里中心店)",
       "zhAddress": "上海市静安区南京西路1515号静安嘉里中心"
+    },
+    {
+      "id": 77,
+      "name": "Aura Atelier (Mat Kuro)",
+      "sub": "Custom perfume bottle & local niche scents",
+      "area": "Fumin Rd",
+      "cat": "shop",
+      "overlap": false,
+      "by": "E",
+      "lat": 31.2165,
+      "lng": 121.4535,
+      "img": "assets/photos/img_049_480x600.jpg",
+      "ig": "https://www.instagram.com/reel/DgH46nygN9k/",
+      "zhName": "Aura Atelier",
+      "zhAddress": "上海市静安区富民路271号"
     }
   ],
   "homewares": [

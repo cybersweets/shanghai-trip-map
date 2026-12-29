@@ -45,6 +45,41 @@ let scheduleMoves = {};
 let expensesList = [];
 let savedCustomPlaces = [];
 let savedFavoriteIds = new Set();
+const TODAY_PICKS_KEY = "shanghai_today_wishlist_v1";
+let todayWishlistIds = new Set(JSON.parse(localStorage.getItem(TODAY_PICKS_KEY) || "[]"));
+
+function saveTodayPicks() {
+  localStorage.setItem(TODAY_PICKS_KEY, JSON.stringify(Array.from(todayWishlistIds)));
+  updateTodayPicksPill();
+}
+
+function updateTodayPicksPill() {
+  const pill = document.getElementById("pill-today-picks");
+  if (pill) pill.textContent = `♥ 오늘 찜 (${todayWishlistIds.size})`;
+}
+
+window.toggleTodayPick = (pid) => {
+  if (todayWishlistIds.has(pid)) {
+    todayWishlistIds.delete(pid);
+    showToast("오늘 찜에서 해제했어요");
+  } else {
+    todayWishlistIds.add(pid);
+    showToast("♥ 오늘 찜에 추가했어요! (모아보기 & 지도 반영)");
+  }
+  saveTodayPicks();
+  const list = getFilteredPlaces();
+  renderMapMarkers(list);
+  renderDirectory(list);
+};
+
+window.clearTodayPicks = () => {
+  todayWishlistIds.clear();
+  saveTodayPicks();
+  const list = getFilteredPlaces();
+  renderMapMarkers(list);
+  renderDirectory(list);
+  showToast("오늘 찜 목록을 비웠어요");
+};
 let candFilter = "all";
 let detectedWho = "Elin";
 
@@ -485,12 +520,58 @@ function openSaveHereModal() {
 
 function getFilteredPlaces() {
   const q = searchQuery.trim().toLowerCase();
+  if (activeCat === "today-picks") {
+    const base = DATA.places.filter((p) => todayWishlistIds.has(p.id));
+    if (!q) return base;
+    return base.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.area.toLowerCase().includes(q) ||
+        p.sub.toLowerCase().includes(q) ||
+        p.zhName.toLowerCase().includes(q) ||
+        p.zhAddress.toLowerCase().includes(q)
+    );
+  }
   if (activeCat === "saved") {
     const customIds = new Set(savedCustomPlaces.map((x) => x.id));
     const base = DATA.places.filter((p) => savedFavoriteIds.has(p.id) || customIds.has(p.id));
     if (!q) return base;
     return base.filter((p) => p.name.toLowerCase().includes(q) || p.area.toLowerCase().includes(q));
   }
+  if (activeCat === "today-picks") {
+    const pickIds = new Set(list.map((p) => p.id));
+    const boundsPts = [];
+    if (myPos) boundsPts.push([myPos.lat, myPos.lng]);
+
+    DATA.places.forEach((p) => {
+      const isPick = pickIds.has(p.id);
+      const color = CAT_COLORS[p.cat];
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isPick ? "today-picked" : "dimmed"}" style="background:${color}">${p.id}</div>`,
+        iconSize: isPick ? [28, 28] : [20, 20],
+        iconAnchor: isPick ? [14, 14] : [10, 10]
+      });
+      const h1 = DATA.hotels[0];
+      const h2 = DATA.hotels[1];
+      const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
+      const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: isPick ? 500 : 10 })
+        .bindPopup(
+          `<b>${isPick ? "♥ 오늘 찜 · " : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">${isPick ? "♥ 해제" : "♡ 오늘찜"}</button></div>`
+        )
+        .addTo(markersLayer);
+      if (isPick) boundsPts.push([p.lat, p.lng]);
+    });
+    if (boundsPts.length > 1) {
+      L.polyline(boundsPts, { color: "#FF2D55", weight: 3, opacity: 0.75, dashArray: "6, 6" }).addTo(markersLayer);
+    }
+    if (boundsPts.length) {
+      map.fitBounds(boundsPts, { padding: [36, 36] });
+    }
+    return;
+  }
+
   if (activeCat === "nearby") {
     const base = tempRecIds
       ? tempRecIds.map((id) => DATA.places.find((p) => p.id === id)).filter(Boolean)
@@ -505,6 +586,40 @@ function getFilteredPlaces() {
         p.zhAddress.toLowerCase().includes(q)
     );
   }
+  if (activeCat === "today-picks") {
+    const pickIds = new Set(list.map((p) => p.id));
+    const boundsPts = [];
+    if (myPos) boundsPts.push([myPos.lat, myPos.lng]);
+
+    DATA.places.forEach((p) => {
+      const isPick = pickIds.has(p.id);
+      const color = CAT_COLORS[p.cat];
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isPick ? "today-picked" : "dimmed"}" style="background:${color}">${p.id}</div>`,
+        iconSize: isPick ? [28, 28] : [20, 20],
+        iconAnchor: isPick ? [14, 14] : [10, 10]
+      });
+      const h1 = DATA.hotels[0];
+      const h2 = DATA.hotels[1];
+      const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
+      const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: isPick ? 500 : 10 })
+        .bindPopup(
+          `<b>${isPick ? "♥ 오늘 찜 · " : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">${isPick ? "♥ 해제" : "♡ 오늘찜"}</button></div>`
+        )
+        .addTo(markersLayer);
+      if (isPick) boundsPts.push([p.lat, p.lng]);
+    });
+    if (boundsPts.length > 1) {
+      L.polyline(boundsPts, { color: "#FF2D55", weight: 3, opacity: 0.75, dashArray: "6, 6" }).addTo(markersLayer);
+    }
+    if (boundsPts.length) {
+      map.fitBounds(boundsPts, { padding: [36, 36] });
+    }
+    return;
+  }
+
   if (activeCat === "nearby") {
     const recIds = new Set(list.map((p) => p.id));
     const ref = myPos || DATA.hotels[0];
@@ -582,6 +697,40 @@ function renderMapMarkers(list) {
       )
       .addTo(markersLayer);
   });
+
+  if (activeCat === "today-picks") {
+    const pickIds = new Set(list.map((p) => p.id));
+    const boundsPts = [];
+    if (myPos) boundsPts.push([myPos.lat, myPos.lng]);
+
+    DATA.places.forEach((p) => {
+      const isPick = pickIds.has(p.id);
+      const color = CAT_COLORS[p.cat];
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isPick ? "today-picked" : "dimmed"}" style="background:${color}">${p.id}</div>`,
+        iconSize: isPick ? [28, 28] : [20, 20],
+        iconAnchor: isPick ? [14, 14] : [10, 10]
+      });
+      const h1 = DATA.hotels[0];
+      const h2 = DATA.hotels[1];
+      const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
+      const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: isPick ? 500 : 10 })
+        .bindPopup(
+          `<b>${isPick ? "♥ 오늘 찜 · " : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">${isPick ? "♥ 해제" : "♡ 오늘찜"}</button></div>`
+        )
+        .addTo(markersLayer);
+      if (isPick) boundsPts.push([p.lat, p.lng]);
+    });
+    if (boundsPts.length > 1) {
+      L.polyline(boundsPts, { color: "#FF2D55", weight: 3, opacity: 0.75, dashArray: "6, 6" }).addTo(markersLayer);
+    }
+    if (boundsPts.length) {
+      map.fitBounds(boundsPts, { padding: [36, 36] });
+    }
+    return;
+  }
 
   if (activeCat === "nearby") {
     const recIds = new Set(list.map((p) => p.id));
@@ -661,9 +810,10 @@ function renderMapMarkers(list) {
 
   list.forEach((p) => {
     const color = CAT_COLORS[p.cat];
+    const isTodayPick = todayWishlistIds.has(p.id);
     const icon = L.divIcon({
       className: "",
-      html: `<div class="lf-pin ${p.overlap ? "overlap" : ""}" style="background:${color}">${p.id}</div>`,
+      html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isTodayPick ? "today-picked" : ""}" style="background:${color}">${p.id}</div>`,
       iconSize: [26, 26],
       iconAnchor: [13, 13]
     });
@@ -671,7 +821,7 @@ function renderMapMarkers(list) {
     const h2 = DATA.hotels[1];
     const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
     const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
-    L.marker([p.lat, p.lng], { icon, zIndexOffset: p.overlap ? 300 : 100 })
+    L.marker([p.lat, p.lng], { icon, zIndexOffset: isTodayPick ? 500 : p.overlap ? 300 : 100 })
       .bindPopup(
         `<b>${p.id}. ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Link ↗</a>` : ""}</div>`
       )
@@ -684,30 +834,44 @@ function renderDirectory(list) {
   const h2 = DATA.hotels[1];
   const el = document.getElementById("directory-list");
   if (!list.length) {
-    el.innerHTML = `<div class="muted">No matching places found.</div>`;
+    el.innerHTML =
+      activeCat === "today-picks"
+        ? `<div class="muted" style="grid-column:1/-1;padding:18px;text-align:center">아직 오늘 찜한 곳이 없어요! <br>원하는 장소 카드를 <b>길게 누르거나</b> <b>♡ 오늘찜</b> 버튼을 누르면 색이 바뀌고 여기에 모아집니다.</div>`
+        : `<div class="muted">No matching places found.</div>`;
     return;
   }
   const isTodayMode = activeCat === "today" && activeDayFilter !== null;
+  const isTodayPicksMode = activeCat === "today-picks";
   const baseHotel = isTodayMode ? (activeDayFilter < 4 ? h1 : h2) : null;
   el.style.gridTemplateColumns = isTodayMode ? "1fr" : "";
-  el.innerHTML = list
-    .map((p, idx) => {
-      const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
-      const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
-      let legHtml = "";
-      if (isTodayMode) {
-        const prev = idx === 0 ? baseHotel : list[idx - 1];
-        const fromLbl = idx === 0 ? `${baseHotel.id} 출발` : `Step ${idx} → Step ${idx + 1}`;
-        legHtml = `<div class="leg-conn" style="margin:2px 0">${fromLbl} · ${legEstimate(prev, p)}</div>`;
-      }
-      return `${legHtml}
-      <div class="place-card ${p.overlap ? "overlap" : ""}" data-place-id="${p.id}">
+  const picksBanner = isTodayPicksMode
+    ? `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:#FFF1F2;border:1.5px solid #FDA4AF;border-radius:12px;padding:10px 14px;margin-bottom:4px">
+        <span style="font-weight:700;color:#E11D48">♥ 오늘 가고 싶은 곳 모아보기 (${list.length}곳)</span>
+        <button class="btn-sm" onclick="clearTodayPicks()">전체 해제</button>
+      </div>`
+    : "";
+  el.innerHTML =
+    picksBanner +
+    list
+      .map((p, idx) => {
+        const isTodayPick = todayWishlistIds.has(p.id);
+        const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
+        const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+        let legHtml = "";
+        if (isTodayMode) {
+          const prev = idx === 0 ? baseHotel : list[idx - 1];
+          const fromLbl = idx === 0 ? `${baseHotel.id} 출발` : `Step ${idx} → Step ${idx + 1}`;
+          legHtml = `<div class="leg-conn" style="margin:2px 0">${fromLbl} · ${legEstimate(prev, p)}</div>`;
+        }
+        return `${legHtml}
+      <div class="place-card ${p.overlap ? "overlap" : ""} ${isTodayPick ? "today-picked" : ""}" data-place-id="${p.id}">
         <div class="place-thumb">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" />` : `<div class="thumb-tea">${p.zhName.split("(")[0]}<br><span style="font-size:9px;opacity:0.7">${p.cat === "shop" ? "Fashion" : "Milk Tea"}</span></div>`}</div>
         <div class="place-body">
           <div>
             <div class="place-head">
               ${isTodayMode ? `<span class="res-status ok" style="cursor:default">Step ${idx + 1}</span>` : ""}
               <span class="num-badge" style="background:${CAT_COLORS[p.cat]}">${p.id}</span>
+              ${isTodayPick ? `<span class="today-pick-badge">♥ 오늘 찜</span>` : ""}
               ${byTagHtml(p.by)}
               ${p.overlapReason ? `<span class="dup-tag">${p.overlapReason}</span>` : ""}
               <span class="place-title">${p.name}</span>
@@ -719,6 +883,7 @@ function renderDirectory(list) {
           </div>
           <div class="place-zh">${p.zhName}<br>${p.zhAddress}</div>
           <div class="place-actions">
+            <button class="btn-sm ${isTodayPick ? "today-pick-btn" : ""}" onclick="toggleTodayPick(${p.id})">${isTodayPick ? "♥ 오늘찜" : "♡ 오늘찜"}</button>
             <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
             <button class="btn-sm" onclick="taxiPlace(${p.id})">Taxi Card</button>
             <button class="btn-sm" onclick="openDayModal(${p.id})">Day</button>
@@ -727,8 +892,8 @@ function renderDirectory(list) {
           </div>
         </div>
       </div>`;
-    })
-    .join("");
+      })
+      .join("");
 
   if (isTodayMode) {
     const skyOpts = getNearbySkyOptions(list);
@@ -1021,7 +1186,7 @@ function setupLongPress() {
     timer = setTimeout(() => {
       if (navigator.vibrate) navigator.vibrate(15);
       if (resCard) openResActionModal(resCard.dataset.resId);
-      else if (card) openDayModal(Number(card.dataset.placeId));
+      else if (card) toggleTodayPick(Number(card.dataset.placeId));
     }, 420);
   };
   const move = (e) => {
@@ -1050,7 +1215,7 @@ function setupLongPress() {
       e.preventDefault();
       cancel();
       if (resCard) openResActionModal(resCard.dataset.resId);
-      else if (card) openDayModal(Number(card.dataset.placeId));
+      else if (card) toggleTodayPick(Number(card.dataset.placeId));
     }
   });
 }
@@ -2908,6 +3073,7 @@ async function boot() {
     tPill.textContent = `Today (${RECOMMENDED_ROUTE[getTodayDayIndex()].day.split(" · ")[1]})`;
   }
   initMap();
+  updateTodayPicksPill();
   const list = getFilteredPlaces();
   renderMapMarkers(list);
   renderDirectory(list);

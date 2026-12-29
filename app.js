@@ -144,6 +144,44 @@ window.clearTodayPicks = async () => {
   await syncTodayPickToServer(null, false, true);
   showToast("오늘 찜 목록을 비웠어요");
 };
+
+window.copyTodayPicksText = async () => {
+  const picks = DATA.places.filter((p) => todayWishlistIds.has(p.id));
+  if (!picks.length) {
+    showToast("찜한 장소가 없어요");
+    return;
+  }
+  const lines = [`♥ 오늘 가고 싶은 곳 (${picks.length}곳)`, ""];
+  picks.forEach((p, idx) => {
+    const famous = FAMOUS_FOR_EN[p.id] ? ` · ${FAMOUS_FOR_EN[p.id]}` : "";
+    lines.push(`${idx + 1}. #${p.id} ${p.name} (${p.area})`);
+    lines.push(`   ${CAT_LABELS[p.cat] || p.cat} · ${p.sub}${famous}`);
+    lines.push(`   ${p.zhName} / ${p.zhAddress}`);
+  });
+  const text = lines.join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  showToast("오늘 찜 목록 텍스트 복사 완료! 톡/채팅에 바로 붙여넣으세요");
+};
+
+window.askAiAboutTodayPicks = () => {
+  const picks = DATA.places.filter((p) => todayWishlistIds.has(p.id));
+  if (!picks.length) {
+    showToast("먼저 장소를 찜해주세요!");
+    return;
+  }
+  const drawer = document.getElementById("fab-chat-drawer");
+  if (drawer) drawer.classList.remove("hidden");
+  handleAiAsk(`오늘 찜한 곳(${picks.map((p) => "#" + p.id).join(", ")}) 동선 순서랑 이동 방법 추천해줘`);
+};
 let candFilter = "all";
 let detectedWho = "Elin";
 
@@ -978,9 +1016,13 @@ function renderDirectory(list) {
   const baseHotel = isTodayMode ? (activeDayFilter < 4 ? h1 : h2) : null;
   el.style.gridTemplateColumns = isTodayMode ? "1fr" : "";
   const picksBanner = isTodayPicksMode
-    ? `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:#FFF1F2;border:1.5px solid #FDA4AF;border-radius:12px;padding:10px 14px;margin-bottom:4px">
+    ? `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#FFF1F2;border:1.5px solid #FDA4AF;border-radius:12px;padding:10px 14px;margin-bottom:4px">
         <span style="font-weight:700;color:#E11D48">♥ 오늘 가고 싶은 곳 모아보기 (${list.length}곳)</span>
-        <button class="btn-sm" onclick="clearTodayPicks()">전체 해제</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-sm primary" onclick="copyTodayPicksText()">📋 텍스트 복사 (톡 공유)</button>
+          <button class="btn-sm" onclick="askAiAboutTodayPicks()">💬 챗봇 동선짜기</button>
+          <button class="btn-sm" onclick="clearTodayPicks()">전체 해제</button>
+        </div>
       </div>`
     : "";
   el.innerHTML =
@@ -2318,6 +2360,36 @@ function localSmartAnswer(q) {
     if (enriched.length) aiContext.lastPlaces = enriched;
     return { text, picks: enriched };
   };
+
+  // 0. Today's wishlist route optimization ("오늘 찜한 곳 동선")
+  if (/찜한|오늘\s*찜/.test(ql)) {
+    const picks = DATA.places.filter((p) => todayWishlistIds.has(p.id));
+    if (!picks.length) {
+      return {
+        text: isKo ? "아직 오늘 찜한 장소가 없어요! 원하는 카드를 길게 누르거나 ♡ 오늘찜 버튼을 눌러 담아보세요." : "No places pinned yet! Long-press any card to pin it.",
+        picks: []
+      };
+    }
+    const remaining = [...picks];
+    const ordered = [];
+    let cur = myPos || DATA.hotels[getTodayDayIndex() < 4 ? 0 : 1];
+    while (remaining.length) {
+      remaining.sort((a, b) => haversineKm(cur.lat, cur.lng, a.lat, a.lng) - haversineKm(cur.lat, cur.lng, b.lat, b.lng));
+      const next = remaining.shift();
+      ordered.push(next);
+      cur = next;
+    }
+    const lines = ordered.map((p, i) => {
+      const prev = i === 0 ? (myPos || DATA.hotels[getTodayDayIndex() < 4 ? 0 : 1]) : ordered[i - 1];
+      const km = haversineKm(prev.lat, prev.lng, p.lat, p.lng);
+      const est = taxiEstimate(km);
+      const walkMin = Math.max(1, Math.round(km * 14));
+      const move = km <= 1.0 ? `도보 약 ${walkMin}분` : `택시 약 ${est.min}분 (${est.krwText})`;
+      return `${i + 1}. #${p.id} ${p.name} (${p.area}) — ${move}`;
+    });
+    const msg = `**♥ 오늘 찜한 ${ordered.length}곳 추천 동선 순서** (${refName} 출발 기준):\n${lines.join("\n")}`;
+    return commit(msg, ordered);
+  }
 
   // 1. Pairwise distance / walking vs taxi question ("아우라랑 레이블후드 가까워?", "여기서 아우라 걸어갈 수 있어?")
   if (hasDistIntent && mentioned.length >= 2) {

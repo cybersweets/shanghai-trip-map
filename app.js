@@ -6,6 +6,7 @@ const SHARED_RES_URL = "https://textdb.dev/api/data/shanghai_trip_reservations_c
 const SHARED_SCHED_URL = "https://textdb.dev/api/data/shanghai_trip_schedule_cybersweets_2026";
 const SHARED_EXP_URL = "https://textdb.dev/api/data/shanghai_trip_expenses_cybersweets_2026";
 const SHARED_SAVED_URL = "https://textdb.dev/api/data/shanghai_trip_saved_spots_cybersweets_2026";
+const SHARED_TODAY_PICKS_URL = "https://textdb.dev/api/data/shanghai_trip_today_picks_cybersweets_2026";
 
 const CAT_COLORS = {
   shop: "#FF2D55",
@@ -53,6 +54,58 @@ function saveTodayPicks() {
   updateTodayPicksPill();
 }
 
+async function fetchTodayPicks() {
+  try {
+    const res = await fetch(SHARED_TODAY_PICKS_URL, { cache: "no-store" });
+    if (!res.ok) return;
+    const text = await res.text();
+    if (!text) return;
+    const data = JSON.parse(text);
+    const serverIds = Array.isArray(data?.picks) ? data.picks.map(Number).filter(Boolean) : [];
+    todayWishlistIds = new Set(serverIds);
+    saveTodayPicks();
+    const list = getFilteredPlaces();
+    renderMapMarkers(list);
+    renderDirectory(list);
+  } catch {}
+}
+
+async function syncTodayPickToServer(pid, shouldAdd, clearAll = false) {
+  try {
+    let serverIds = [];
+    if (!clearAll) {
+      const resGet = await fetch(SHARED_TODAY_PICKS_URL, { cache: "no-store" });
+      if (resGet.ok) {
+        const txt = await resGet.text();
+        if (txt) {
+          const d = JSON.parse(txt);
+          if (Array.isArray(d?.picks)) serverIds = d.picks.map(Number).filter(Boolean);
+        }
+      }
+    }
+    const nextSet = clearAll ? new Set() : new Set(serverIds);
+    if (!clearAll && pid != null) {
+      if (shouldAdd) nextSet.add(pid);
+      else nextSet.delete(pid);
+    }
+    const nextArr = Array.from(nextSet);
+    const resPost = await fetch(SHARED_TODAY_PICKS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ picks: nextArr, updatedAt: new Date().toISOString() })
+    });
+    if (resPost.ok) {
+      todayWishlistIds = nextSet;
+      saveTodayPicks();
+      const list = getFilteredPlaces();
+      renderMapMarkers(list);
+      renderDirectory(list);
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
 function updateTodayPicksPill() {
   const pill = document.getElementById("pill-today-picks");
   if (pill) pill.textContent = `♥ 오늘 찜 (${todayWishlistIds.size})`;
@@ -63,26 +116,32 @@ function updateTodayPicksPill() {
   }
 }
 
-window.toggleTodayPick = (pid) => {
-  if (todayWishlistIds.has(pid)) {
-    todayWishlistIds.delete(pid);
-    showToast("오늘 찜에서 해제했어요");
-  } else {
+window.toggleTodayPick = async (pid) => {
+  const shouldAdd = !todayWishlistIds.has(pid);
+  if (shouldAdd) {
     todayWishlistIds.add(pid);
-    showToast("♥ 오늘 찜에 추가했어요! (모아보기 & 지도 반영)");
+    showToast("♥ 오늘 찜에 추가 & 서버 동기화 중...");
+  } else {
+    todayWishlistIds.delete(pid);
+    showToast("오늘 찜에서 해제 & 동기화 중...");
   }
   saveTodayPicks();
   const list = getFilteredPlaces();
   renderMapMarkers(list);
   renderDirectory(list);
+  const ok = await syncTodayPickToServer(pid, shouldAdd, false);
+  if (ok) {
+    showToast(shouldAdd ? "♥ 오늘 찜 저장 완료! (친구와 공유됨)" : "오늘 찜 해제 완료!");
+  }
 };
 
-window.clearTodayPicks = () => {
+window.clearTodayPicks = async () => {
   todayWishlistIds.clear();
   saveTodayPicks();
   const list = getFilteredPlaces();
   renderMapMarkers(list);
   renderDirectory(list);
+  await syncTodayPickToServer(null, false, true);
   showToast("오늘 찜 목록을 비웠어요");
 };
 let candFilter = "all";
@@ -3103,8 +3162,13 @@ async function boot() {
     fetchReservations();
     fetchExpenses();
     fetchSavedSpots();
+    fetchTodayPicks();
     fetchScheduleMoves();
     fetchRemoteIssues().then(() => autoSyncLocalToServer());
+  });
+  window.addEventListener("focus", fetchTodayPicks);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) fetchTodayPicks();
   });
 }
 

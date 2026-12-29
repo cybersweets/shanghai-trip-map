@@ -602,6 +602,31 @@ function getFilteredPlaces() {
     if (!q) return base;
     return base.filter((p) => p.name.toLowerCase().includes(q) || p.area.toLowerCase().includes(q));
   }
+function buildMapPopupHtml(p, opts = {}) {
+  const { prefix = "", showPickToggle = false, isPick = false, distanceHtml = "" } = opts;
+  const imgHtml = p.img
+    ? `<img src="${p.img}" alt="${p.name}" style="width:100%;max-width:220px;height:116px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block" />`
+    : "";
+  const catText = `${CAT_LABELS[p.cat] || p.cat}${p.sub ? " · " + p.sub : ""}`;
+  const famousHtml = FAMOUS_FOR_EN[p.id]
+    ? `<div style="font-size:11px;color:#0369A1;margin:2px 0"><b>Famous for:</b> ${FAMOUS_FOR_EN[p.id]}</div>`
+    : "";
+  return `
+    <div style="min-width:190px;max-width:230px">
+      ${imgHtml}
+      <b>${prefix}#${p.id} ${p.name}</b> <span style="color:#6E6E73">(${p.area})</span>
+      <div style="font-size:11.5px;font-weight:600;color:#FF2D55;margin:2px 0">${catText}</div>
+      ${famousHtml}
+      <small style="display:block;margin-top:2px">${p.zhName}<br>${p.zhAddress}</small>
+      ${distanceHtml ? `<small style="display:block;margin-top:2px">${distanceHtml}</small>` : ""}
+      <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+        ${showPickToggle ? `<button class="btn-sm" onclick="toggleTodayPick(${p.id})">${isPick ? "♥ 해제" : "♡ 오늘찜"}</button>` : ""}
+        ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
+      </div>
+    </div>`;
+}
+
   if (activeCat === "today-picks") {
     const boundsPts = [];
     if (myPos) boundsPts.push([myPos.lat, myPos.lng]);
@@ -617,10 +642,9 @@ function getFilteredPlaces() {
       const h2 = DATA.hotels[1];
       const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+      const distHtml = `H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})`;
       L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 })
-        .bindPopup(
-          `<b>♥ 오늘 찜 · #${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">♥ 해제</button></div>`
-        )
+        .bindPopup(buildMapPopupHtml(p, { prefix: "♥ 오늘 찜 · ", showPickToggle: true, isPick: true, distanceHtml: distHtml }))
         .addTo(markersLayer);
       boundsPts.push([p.lat, p.lng]);
     });
@@ -647,6 +671,31 @@ function getFilteredPlaces() {
         p.zhAddress.toLowerCase().includes(q)
     );
   }
+function buildMapPopupHtml(p, opts = {}) {
+  const { prefix = "", showPickToggle = false, isPick = false, distanceHtml = "" } = opts;
+  const imgHtml = p.img
+    ? `<img src="${p.img}" alt="${p.name}" style="width:100%;max-width:220px;height:116px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block" />`
+    : "";
+  const catText = `${CAT_LABELS[p.cat] || p.cat}${p.sub ? " · " + p.sub : ""}`;
+  const famousHtml = FAMOUS_FOR_EN[p.id]
+    ? `<div style="font-size:11px;color:#0369A1;margin:2px 0"><b>Famous for:</b> ${FAMOUS_FOR_EN[p.id]}</div>`
+    : "";
+  return `
+    <div style="min-width:190px;max-width:230px">
+      ${imgHtml}
+      <b>${prefix}#${p.id} ${p.name}</b> <span style="color:#6E6E73">(${p.area})</span>
+      <div style="font-size:11.5px;font-weight:600;color:#FF2D55;margin:2px 0">${catText}</div>
+      ${famousHtml}
+      <small style="display:block;margin-top:2px">${p.zhName}<br>${p.zhAddress}</small>
+      ${distanceHtml ? `<small style="display:block;margin-top:2px">${distanceHtml}</small>` : ""}
+      <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+        ${showPickToggle ? `<button class="btn-sm" onclick="toggleTodayPick(${p.id})">${isPick ? "♥ 해제" : "♡ 오늘찜"}</button>` : ""}
+        ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
+      </div>
+    </div>`;
+}
+
   if (activeCat === "today-picks") {
     const boundsPts = [];
     if (myPos) boundsPts.push([myPos.lat, myPos.lng]);
@@ -662,10 +711,9 @@ function getFilteredPlaces() {
       const h2 = DATA.hotels[1];
       const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+      const distHtml = `H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})`;
       L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 })
-        .bindPopup(
-          `<b>♥ 오늘 찜 · #${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">♥ 해제</button></div>`
-        )
+        .bindPopup(buildMapPopupHtml(p, { prefix: "♥ 오늘 찜 · ", showPickToggle: true, isPick: true, distanceHtml: distHtml }))
         .addTo(markersLayer);
       boundsPts.push([p.lat, p.lng]);
     });
@@ -756,6 +804,31 @@ function renderMapMarkers(list) {
       .addTo(markersLayer);
   });
 
+function buildMapPopupHtml(p, opts = {}) {
+  const { prefix = "", showPickToggle = false, isPick = false, distanceHtml = "" } = opts;
+  const imgHtml = p.img
+    ? `<img src="${p.img}" alt="${p.name}" style="width:100%;max-width:220px;height:116px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block" />`
+    : "";
+  const catText = `${CAT_LABELS[p.cat] || p.cat}${p.sub ? " · " + p.sub : ""}`;
+  const famousHtml = FAMOUS_FOR_EN[p.id]
+    ? `<div style="font-size:11px;color:#0369A1;margin:2px 0"><b>Famous for:</b> ${FAMOUS_FOR_EN[p.id]}</div>`
+    : "";
+  return `
+    <div style="min-width:190px;max-width:230px">
+      ${imgHtml}
+      <b>${prefix}#${p.id} ${p.name}</b> <span style="color:#6E6E73">(${p.area})</span>
+      <div style="font-size:11.5px;font-weight:600;color:#FF2D55;margin:2px 0">${catText}</div>
+      ${famousHtml}
+      <small style="display:block;margin-top:2px">${p.zhName}<br>${p.zhAddress}</small>
+      ${distanceHtml ? `<small style="display:block;margin-top:2px">${distanceHtml}</small>` : ""}
+      <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>
+        ${showPickToggle ? `<button class="btn-sm" onclick="toggleTodayPick(${p.id})">${isPick ? "♥ 해제" : "♡ 오늘찜"}</button>` : ""}
+        ${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank" rel="noopener">Link ↗</a>` : ""}
+      </div>
+    </div>`;
+}
+
   if (activeCat === "today-picks") {
     const boundsPts = [];
     if (myPos) boundsPts.push([myPos.lat, myPos.lng]);
@@ -771,10 +844,9 @@ function renderMapMarkers(list) {
       const h2 = DATA.hotels[1];
       const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+      const distHtml = `H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})`;
       L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 })
-        .bindPopup(
-          `<b>♥ 오늘 찜 · #${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">♥ 해제</button></div>`
-        )
+        .bindPopup(buildMapPopupHtml(p, { prefix: "♥ 오늘 찜 · ", showPickToggle: true, isPick: true, distanceHtml: distHtml }))
         .addTo(markersLayer);
       boundsPts.push([p.lat, p.lng]);
     });
@@ -876,9 +948,15 @@ function renderMapMarkers(list) {
     const h2 = DATA.hotels[1];
     const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
     const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
+    const distHtml = `H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})`;
     L.marker([p.lat, p.lng], { icon, zIndexOffset: isTodayPick ? 500 : p.overlap ? 300 : 100 })
       .bindPopup(
-        `<b>${p.id}. ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button>${p.ig ? `<a class="btn-sm" href="${p.ig}" target="_blank">Link ↗</a>` : ""}</div>`
+        buildMapPopupHtml(p, {
+          prefix: isTodayPick ? "♥ 오늘 찜 · " : "",
+          showPickToggle: true,
+          isPick: isTodayPick,
+          distanceHtml: distHtml
+        })
       )
       .addTo(markersLayer);
   });

@@ -56,6 +56,11 @@ function saveTodayPicks() {
 function updateTodayPicksPill() {
   const pill = document.getElementById("pill-today-picks");
   if (pill) pill.textContent = `♥ 오늘 찜 (${todayWishlistIds.size})`;
+  const mapBtn = document.getElementById("btn-only-picks");
+  if (mapBtn) {
+    mapBtn.textContent = activeCat === "today-picks" ? `♥ 찜만 보는 중 (${todayWishlistIds.size})` : `♥ 찜만 보기 (${todayWishlistIds.size})`;
+    mapBtn.classList.toggle("active-picks", activeCat === "today-picks");
+  }
 }
 
 window.toggleTodayPick = (pid) => {
@@ -539,32 +544,29 @@ function getFilteredPlaces() {
     return base.filter((p) => p.name.toLowerCase().includes(q) || p.area.toLowerCase().includes(q));
   }
   if (activeCat === "today-picks") {
-    const pickIds = new Set(list.map((p) => p.id));
     const boundsPts = [];
     if (myPos) boundsPts.push([myPos.lat, myPos.lng]);
 
-    DATA.places.forEach((p) => {
-      const isPick = pickIds.has(p.id);
-      const color = CAT_COLORS[p.cat];
+    list.forEach((p) => {
       const icon = L.divIcon({
         className: "",
-        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isPick ? "today-picked" : "dimmed"}" style="background:${color}">${p.id}</div>`,
-        iconSize: isPick ? [28, 28] : [20, 20],
-        iconAnchor: isPick ? [14, 14] : [10, 10]
+        html: `<div class="lf-pin today-picked" style="background:#FF2D55">${p.id}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
       });
       const h1 = DATA.hotels[0];
       const h2 = DATA.hotels[1];
       const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
-      L.marker([p.lat, p.lng], { icon, zIndexOffset: isPick ? 500 : 10 })
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 })
         .bindPopup(
-          `<b>${isPick ? "♥ 오늘 찜 · " : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">${isPick ? "♥ 해제" : "♡ 오늘찜"}</button></div>`
+          `<b>♥ 오늘 찜 · #${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">♥ 해제</button></div>`
         )
         .addTo(markersLayer);
-      if (isPick) boundsPts.push([p.lat, p.lng]);
+      boundsPts.push([p.lat, p.lng]);
     });
     if (boundsPts.length > 1) {
-      L.polyline(boundsPts, { color: "#FF2D55", weight: 3, opacity: 0.75, dashArray: "6, 6" }).addTo(markersLayer);
+      L.polyline(boundsPts, { color: "#FF2D55", weight: 3, opacity: 0.8, dashArray: "6, 6" }).addTo(markersLayer);
     }
     if (boundsPts.length) {
       map.fitBounds(boundsPts, { padding: [36, 36] });
@@ -587,32 +589,29 @@ function getFilteredPlaces() {
     );
   }
   if (activeCat === "today-picks") {
-    const pickIds = new Set(list.map((p) => p.id));
     const boundsPts = [];
     if (myPos) boundsPts.push([myPos.lat, myPos.lng]);
 
-    DATA.places.forEach((p) => {
-      const isPick = pickIds.has(p.id);
-      const color = CAT_COLORS[p.cat];
+    list.forEach((p) => {
       const icon = L.divIcon({
         className: "",
-        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isPick ? "today-picked" : "dimmed"}" style="background:${color}">${p.id}</div>`,
-        iconSize: isPick ? [28, 28] : [20, 20],
-        iconAnchor: isPick ? [14, 14] : [10, 10]
+        html: `<div class="lf-pin today-picked" style="background:#FF2D55">${p.id}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
       });
       const h1 = DATA.hotels[0];
       const h2 = DATA.hotels[1];
       const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
-      L.marker([p.lat, p.lng], { icon, zIndexOffset: isPick ? 500 : 10 })
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 })
         .bindPopup(
-          `<b>${isPick ? "♥ 오늘 찜 · " : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">${isPick ? "♥ 해제" : "♡ 오늘찜"}</button></div>`
+          `<b>♥ 오늘 찜 · #${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">♥ 해제</button></div>`
         )
         .addTo(markersLayer);
-      if (isPick) boundsPts.push([p.lat, p.lng]);
+      boundsPts.push([p.lat, p.lng]);
     });
     if (boundsPts.length > 1) {
-      L.polyline(boundsPts, { color: "#FF2D55", weight: 3, opacity: 0.75, dashArray: "6, 6" }).addTo(markersLayer);
+      L.polyline(boundsPts, { color: "#FF2D55", weight: 3, opacity: 0.8, dashArray: "6, 6" }).addTo(markersLayer);
     }
     if (boundsPts.length) {
       map.fitBounds(boundsPts, { padding: [36, 36] });
@@ -699,32 +698,29 @@ function renderMapMarkers(list) {
   });
 
   if (activeCat === "today-picks") {
-    const pickIds = new Set(list.map((p) => p.id));
     const boundsPts = [];
     if (myPos) boundsPts.push([myPos.lat, myPos.lng]);
 
-    DATA.places.forEach((p) => {
-      const isPick = pickIds.has(p.id);
-      const color = CAT_COLORS[p.cat];
+    list.forEach((p) => {
       const icon = L.divIcon({
         className: "",
-        html: `<div class="lf-pin ${p.overlap ? "overlap" : ""} ${isPick ? "today-picked" : "dimmed"}" style="background:${color}">${p.id}</div>`,
-        iconSize: isPick ? [28, 28] : [20, 20],
-        iconAnchor: isPick ? [14, 14] : [10, 10]
+        html: `<div class="lf-pin today-picked" style="background:#FF2D55">${p.id}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
       });
       const h1 = DATA.hotels[0];
       const h2 = DATA.hotels[1];
       const d1 = taxiEstimate(haversineKm(h1.lat, h1.lng, p.lat, p.lng));
       const d2 = taxiEstimate(haversineKm(h2.lat, h2.lng, p.lat, p.lng));
-      L.marker([p.lat, p.lng], { icon, zIndexOffset: isPick ? 500 : 10 })
+      L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 })
         .bindPopup(
-          `<b>${isPick ? "♥ 오늘 찜 · " : ""}#${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">${isPick ? "♥ 해제" : "♡ 오늘찜"}</button></div>`
+          `<b>♥ 오늘 찜 · #${p.id} ${p.name}</b> (${p.area})<br><small>${p.zhName}<br>${p.zhAddress}</small><br><small>H1: ${d1.km} km (약 ${d1.min}분 · ${d1.krwText}) · H2: ${d2.km} km (약 ${d2.min}분 · ${d2.krwText})</small><div style="margin-top:6px;display:flex;gap:6px"><button class="btn-sm primary" onclick="copyPlace(${p.id})">Copy CN</button><button class="btn-sm" onclick="toggleTodayPick(${p.id})">♥ 해제</button></div>`
         )
         .addTo(markersLayer);
-      if (isPick) boundsPts.push([p.lat, p.lng]);
+      boundsPts.push([p.lat, p.lng]);
     });
     if (boundsPts.length > 1) {
-      L.polyline(boundsPts, { color: "#FF2D55", weight: 3, opacity: 0.75, dashArray: "6, 6" }).addTo(markersLayer);
+      L.polyline(boundsPts, { color: "#FF2D55", weight: 3, opacity: 0.8, dashArray: "6, 6" }).addTo(markersLayer);
     }
     if (boundsPts.length) {
       map.fitBounds(boundsPts, { padding: [36, 36] });
@@ -2405,8 +2401,25 @@ function setupEvents() {
       const list = getFilteredPlaces();
       renderMapMarkers(list);
       renderDirectory(list);
+      updateTodayPicksPill();
     });
   });
+
+  const onlyPicksBtn = document.getElementById("btn-only-picks");
+  if (onlyPicksBtn) {
+    onlyPicksBtn.addEventListener("click", () => {
+      activeCat = activeCat === "today-picks" ? "all" : "today-picks";
+      activeDayFilter = null;
+      tempRecIds = null;
+      document.querySelectorAll("#filter-pills .pill").forEach((x) => {
+        x.classList.toggle("active", x.dataset.cat === activeCat);
+      });
+      updateTodayPicksPill();
+      const list = getFilteredPlaces();
+      renderMapMarkers(list);
+      renderDirectory(list);
+    });
+  }
 
   document.getElementById("search-input").addEventListener("input", (e) => {
     searchQuery = e.target.value;

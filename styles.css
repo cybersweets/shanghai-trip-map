@@ -998,6 +998,11 @@ body {
   color: #FFFFFF;
   border-color: #FF2D55;
 }
+.map-locate-btn.active-picks {
+  background: #FF2D55;
+  color: #FFFFFF;
+  border-color: #FF2D55;
+}
 .lf-pin.today-picked {
   border: 2.5px solid #FFFFFF;
   box-shadow: 0 0 0 3px #FF2D55, 0 3px 10px rgba(255, 45, 85, 0.45);
